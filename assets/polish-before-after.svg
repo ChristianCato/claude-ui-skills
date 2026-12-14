@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 660" width="1280" height="660" role="img" aria-label="ui-polish before and after: a cluttered pricing card next to the cleaned-up version">
+  <defs>
+    <filter id="blob" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="48"/></filter>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#1b2030" flood-opacity="0.08"/>
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1b2030" flood-opacity="0.07"/>
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#1b2030" flood-opacity="0.07"/>
+    </filter>
+    <style>
+      .sans{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+      .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+    </style>
+  </defs>
+  <rect width="1280" height="660" rx="24" fill="#f4f6f9"/>
+
+  <text x="48" y="58" class="serif" font-size="24" fill="#8a91a0">Before</text>
+  <text x="672" y="58" class="serif" font-size="24" fill="#161b26">After</text>
+
+  <!-- BEFORE: the generated look -->
+  <rect x="48" y="80" width="560" height="480" rx="16" fill="#ffffff" stroke="#d3d7de"/>
+  <ellipse cx="328" cy="320" rx="190" ry="130" fill="#7c5cff" opacity="0.6" filter="url(#blob)"/>
+  <rect x="108" y="140" width="440" height="360" rx="12" fill="#ffffff" fill-opacity="0.85" stroke="#d3d7de"/>
+  <circle cx="140" cy="172" r="5" fill="#22c55e">
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="152" y="177" class="sans" font-size="13" fill="#22a34f">Live</text>
+  <text x="328" y="218" text-anchor="middle" class="sans" font-size="12" letter-spacing="3" fill="#7c5cff">PRICING</text>
+  <text x="328" y="256" text-anchor="middle" class="sans" font-size="30" font-weight="700" fill="#111111">Pricing</text>
+  <text x="328" y="290" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#333333">Our revolutionary platform empowers</text>
+  <text x="328" y="311" text-anchor="middle" class="sans" font-size="15" font-weight="700" fill="#333333">teams to unlock seamless growth.</text>
+  <rect x="198" y="334" width="260" height="56" rx="8" fill="none" stroke="#d3d7de"/>
+  <text x="328" y="370" text-anchor="middle" class="sans" font-size="20" font-weight="700" fill="#111111">$29 / Month</text>
+  <rect x="268" y="420" width="120" height="30" rx="6" fill="#7c5cff" stroke="#6a4be0"/>
+  <text x="328" y="440" text-anchor="middle" class="sans" font-size="11" fill="#ffffff">Get Started Now</text>
+
+  <!-- AFTER: the polished version -->
+  <rect x="672" y="80" width="560" height="480" rx="16" fill="#eceff4"/>
+  <g filter="url(#lift)"><rect x="732" y="140" width="440" height="360" rx="20" fill="#ffffff"/></g>
+  <text x="772" y="204" class="serif" font-size="32" fill="#161b26" letter-spacing="-0.5">Team plan</text>
+  <text x="772" y="238" class="sans" font-size="16" fill="#5d6577">For up to 10 people. Every feature,</text>
+  <text x="772" y="262" class="sans" font-size="16" fill="#5d6577">plus priority support.</text>
+  <text x="772" y="334" class="sans" font-size="48" font-weight="600" fill="#161b26" letter-spacing="-1">£29</text>
+  <text x="854" y="334" class="sans" font-size="16" fill="#5d6577">/ month</text>
+  <rect x="772" y="364" width="360" height="56" rx="14" fill="#161b26"/>
+  <text x="952" y="398" text-anchor="middle" class="sans" font-size="18" font-weight="600" fill="#f4f6fb">Start free trial</text>
+  <text x="952" y="456" text-anchor="middle" class="sans" font-size="14" fill="#8a91a0">No card required</text>
+
+  <!-- notes -->
+  <text x="48" y="600" class="sans" font-size="15" fill="#c23d34">Glow blob, fake live dot, eyebrow repeats the heading,</text>
+  <text x="48" y="624" class="sans" font-size="15" fill="#c23d34">borders on everything, centred bold copy, tiny CTA</text>
+  <text x="672" y="600" class="sans" font-size="15" fill="#3b4254">Spacing does the grouping, one focal point, layered soft</text>
+  <text x="672" y="624" class="sans" font-size="15" fill="#3b4254">shadow, price on one baseline, CTA you can't miss</text>
+</svg>

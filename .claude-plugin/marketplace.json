@@ -1,0 +1,11 @@
+{
+  "name": "claude-ui-skills",
+  "owner": { "name": "Christian Cato" },
+  "plugins": [
+    {
+      "name": "ui-skills",
+      "source": "./",
+      "description": "ui-polish and ui-copy: review and fix the look and the words of any front-end."
+    }
+  ]
+}

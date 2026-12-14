@@ -137,4 +137,4 @@ claude-ui-skills/
 
 If a rule here has made something worse for you, or you've spotted a tell I've missed, open an issue. I'd rather know.
 
-[Christian Cato](https://github.com/ChristianCato)
+[Christian Cato](https://github.com/ChristianCato). MIT licence, so use it however you like.

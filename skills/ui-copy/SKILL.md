@@ -33,6 +33,10 @@ Match the existing language variant (British or American English) and stay consi
 - **Redundant eyebrows and taglines** that repeat the headline: delete.
 - **Fake social proof** ("Trusted by thousands", "Join 10,000+ users") with no real number behind it: remove or replace with something true.
 - **Over-friendly filler:** "Oops!", "Uh-oh!", "Woohoo!", "Let's get started on this exciting journey!" Calm beats cute.
+- **Rhythm tells:** balanced couplets ("We build the tools. You build the future."), caption fragments ("Five tools, three teams."), aphorisms, and every sentence the same length. Write plain statements and vary the length.
+- **Setup then payoff:** "Here's the thing:", "The result: 40% faster". Say the thing.
+- **Bow-tie endings:** a closing line that sums up the section. Stop on the last real point.
+- **Placeholder people and data in shipped copy:** "Acme", "John Doe", "Lorem ipsum", round made-up numbers. Use the project's real names, products and figures, or ask for them.
 
 ## 2. Principles
 

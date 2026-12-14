@@ -1,17 +1,17 @@
 <img src="assets/banner.svg" alt="Claude UI skills: make it look and read like a person made it" width="100%">
 
-# Claude UI skills
+# <img src="assets/logo.svg" alt="" width="40" align="top"> Claude UI skills
 
-Claude builds front-ends fast, and you can usually tell. There's a purple glow behind the hero, a pulsing "Live" dot that isn't live, a button that says "Submit" and a headline promising to unlock seamless productivity.
+I build a lot of things with Claude. They work, but for a long time every one of them looked and read like Claude made it. There'd be a purple glow behind the hero, a pulsing "Live" dot on a page where nothing was live, a button that just said "Submit" and a headline about unlocking seamless productivity.
 
-This repo has two Claude Code skills that catch those things and fix them:
+I kept fixing the same things by hand, so I wrote them down. These two skills are that list, written as instructions Claude follows before it shows me anything. They get a page to a baseline I'm happy to put my name on. The parts that make it mine are still down to me.
 
 | Skill | Looks at | Rules |
 | --- | --- | --- |
 | [`ui-polish`](skills/ui-polish/SKILL.md) | How it looks and moves: motion, colour, type, spacing, layout | 7 sections |
 | [`ui-copy`](skills/ui-copy/SKILL.md) | What it says: headlines, buttons, forms, errors, empty states, tone | 10 sections |
 
-Each skill reads the code, lists every problem with its file and line, applies the fixes and reports back in a short list. Run them together for a full review, or use them as the house rules when Claude builds something new.
+Each skill reads the code, lists every problem with its file and line, applies the fixes and reports back in a short list. Run both before you share anything. You can also load them at the start, so Claude builds to the rules instead of fixing them afterwards.
 
 ## ui-polish
 
@@ -135,4 +135,6 @@ claude-ui-skills/
 
 ---
 
-Made by [Christian Cato](https://github.com/ChristianCato). Issues and pull requests are welcome.
+If a rule here has made something worse for you, or you've spotted a tell I've missed, open an issue. I'd rather know.
+
+[Christian Cato](https://github.com/ChristianCato)

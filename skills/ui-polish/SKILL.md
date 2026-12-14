@@ -30,6 +30,11 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 - **Flat, smooth gradients** feel digital. Add subtle grain/noise texture (an SVG `feTurbulence` overlay at low opacity works).
 - **Nothing stands out:** fix the visual hierarchy. One clear focal point per view, and enlarge the primary CTA.
 - **Cramped:** open up leading and spacing so components breathe.
+- **Three identical cards with emoji icons:** let the content set the layout (four items, four columns) and give card styling only to the thing that has to stand out.
+- **Same radius, shadow and fade-up on every block:** vary them by importance. If everything is a card that slides in, nothing is.
+- **Default font and everything centred:** pick type that suits the subject and left-align by default. Swapping the font alone won't fix a page with no other decisions in it.
+- **The "less AI" defaults are tells too:** warm cream with a serif and terracotta accent, or near-black with one acid-green highlight.
+- **Decoration instead of substance:** replace stock illustrations, abstract blobs and numbered markers (01 / 02 / 03) on things that aren't a sequence with real material from the subject: actual screens, real names, real units, real numbers.
 
 ## 2. Interaction laws
 

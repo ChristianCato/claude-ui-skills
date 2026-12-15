@@ -37,6 +37,9 @@ Match the existing language variant (British or American English) and stay consi
 - **Setup then payoff:** "Here's the thing:", "The result: 40% faster". Say the thing.
 - **Bow-tie endings:** a closing line that sums up the section. Stop on the last real point.
 - **Placeholder people and data in shipped copy:** "Acme", "John Doe", "Lorem ipsum", round made-up numbers. Use the project's real names, products and figures, or ask for them.
+- **Greeting headlines in apps** (`Welcome back, Damir! 👋`): the title names the context instead (the page, or "October 2026"). Placeholders are short: `Search`, not `Search anything...`.
+- **The echo:** the same price, date or count printed in four or more sections. Say it once, where it does work.
+- **Swap test:** if a headline would work on a competitor's page, rewrite it around a noun only this product has.
 
 ## 2. Principles
 
@@ -59,6 +62,8 @@ Match the existing language variant (British or American English) and stay consi
 - **No full stops** in headings, buttons, labels or single-line list items. Use them in body sentences.
 - **Scannable sections:** headings that make sense read on their own, so someone skimming only headings still gets the story.
 - **Lead with the benefit, follow with the feature.** "Get paid faster. Automatic reminders chase late invoices."
+- **Word budget:** about 80 words per 900px-tall screen at 1440 (labels count) and ~450 visible words per landing page. Hero: headline ≤7 words, one sentence ≤12 words, one or two actions. Section heads ≤6 words.
+- **Section heads say what the visitor will see** ("Three loaves a morning"), never a category ("Features", "Our story", "Why us").
 
 ## 4. Buttons and CTAs
 
@@ -93,6 +98,8 @@ Match the existing language variant (British or American English) and stay consi
 - **Offer the next step or undo.** "Project archived. Undo".
 - **Confirmation dialogs ask a real question** with the consequence: "Delete 'Q3 report'? This can't be undone."
 - **Loading text says what's happening** if it takes more than a second or two: "Importing 240 contacts…".
+- **Never fake success.** A form with no endpoint says "Nothing was sent: this form isn't connected yet". A missing fact becomes a visible muted blank ("Venue to be announced"), at most two per page, listed in the handoff. Missing links point to a real section, never an invented route.
+- **No toast for an effect the user can already see.** Toasts are for failures and invisible effects.
 
 ## 8. Empty states and onboarding
 
@@ -135,3 +142,6 @@ Match the existing language variant (British or American English) and stay consi
 ### Worth considering
 - One or two bigger changes that need the owner's call (e.g. naming, positioning).
 ```
+
+---
+Some rules adapted from [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0, changes made) and [Hallmark](https://github.com/Nutlope/hallmark) by Nutlope (MIT).

@@ -9,7 +9,7 @@ One command for the whole set. It runs each skill, fixes what it finds, and scor
 
 ## How to run it
 
-1. **Work out what you're reviewing.** A marketing page, landing page or site uses `web-design` for the design pass. A dashboard, report, admin panel or internal tool uses `ui-dashboards`. Ask if it's genuinely unclear.
+1. **Work out what you're reviewing.** Read `web-design/choosing.md` sections 1 and 2: the brief, who arrives and on what, what already exists, and the site type. That row says which design skill runs (`web-design` or `ui-dashboards`), whether PPC skills join in, and the motion budget the page is judged against. Skip passes that don't apply and say why. Ask only if the type is genuinely unclear.
 2. **Score before changing anything.** Read the code, screenshot it at 390 px and 1440 px if a browser is available, and run Lighthouse once for performance and accessibility:
    ```bash
    npx lighthouse <url> --only-categories=performance,accessibility --form-factor=mobile --output=json --output-path=./.ui-review/lighthouse-before.json --chrome-flags="--headless=new"
@@ -22,11 +22,15 @@ One command for the whole set. It runs each skill, fixes what it finds, and scor
    4. `ui-responsive`
    5. `ui-accessibility`
    6. `ui-speed` (last, because the other passes add and remove weight)
-4. **Score again** the same way, with a second Lighthouse run saved as `lighthouse-after.json`.
-5. **Write the report** in chat (format at the end) **and the HTML report card** (section 4).
-6. **Save the scores to history** (section 5).
+4. **AI-look check.** The tells are spread across the passes above, so finish with one verdict on the whole page:
+   - Run `no-ai-tells` (design and copy checks) and the swap test: put a competitor's name in. Would the page still fit?
+   - If you can start a subagent, give a fresh one only the 390 px and 1440 px screenshots, with no transcript, and ask: "Does this look AI-generated? List every tell you see." The thread that built the page is its weakest reviewer.
+   - Fix what it finds, adding each fix to the category it belongs to. Report the verdict as **Reads as designed** or **Still reads as AI**, with the tells that are left. It isn't a seventh score.
+5. **Score again** the same way, with a second Lighthouse run saved as `lighthouse-after.json`.
+6. **Write the report** in chat (format at the end) **and the HTML report card** (section 4).
+7. **Save the scores to history** (section 5).
 
-If the user only wants a score with no changes, do steps 1, 2 and 5, and fill only the `after` scores in the report.
+If the user only wants a score with no changes, do steps 1, 2, 4 (verdict only) and 7, and fill only the `after` scores in the report.
 
 ---
 
@@ -84,6 +88,7 @@ Copy [`report-template.html`](report-template.html) from this skill's folder int
   "kind": "web-design",
   "before": { "design": 58, "polish": 52, "copy": 61, "responsive": 64, "accessibility": 71, "speed": 54 },
   "after":  { "design": 88, "polish": 91, "copy": 93, "responsive": 92, "accessibility": 96, "speed": 93 },
+  "aiLook": { "designed": true, "tells": [] },
   "metrics": [ ["LCP", "4.8 s", "1.9 s"], ["CLS", "0.21", "0.02"], ["Page weight", "3.9 MB", "0.9 MB"] ],
   "fixed": [ { "category": "speed", "text": "Hero JPEG 2.1 MB → AVIF 140 KB, fetchpriority high", "where": "Hero.tsx:14" } ],
   "left":  [ { "text": "No parallax on the hero", "why": "Most traffic is mobile" } ],
@@ -92,7 +97,7 @@ Copy [`report-template.html`](report-template.html) from this skill's folder int
 }
 ```
 
-The template works out the overall score, verdict and changes from this data, so the numbers can't disagree with each other. Category keys are `design`, `polish`, `copy`, `responsive`, `accessibility` and `speed`; `kind` is `web-design` or `ui-dashboards`. Leave `before` out if there was no before pass. Open the file in a browser to check it before you hand it over, and tell the user where it is.
+The template works out the overall score, verdict and changes from this data, so the numbers can't disagree with each other. Category keys are `design`, `polish`, `copy`, `responsive`, `accessibility` and `speed`; `kind` is `web-design` or `ui-dashboards`. `aiLook` is the step 4 verdict: `designed` true or false, and `tells` lists what's left (empty if nothing). Leave `before` out if there was no before pass. Open the file in a browser to check it before you hand it over, and tell the user where it is.
 
 ## 5. History
 
@@ -115,6 +120,8 @@ Keep `.ui-review/history.json` in the project: an array of `{ "date", "page", "o
 | Responsive | 64 | 92 |
 | Accessibility | 71 | 96 |
 | Speed | 54 | 93 |
+
+**AI look:** Reads as designed (or: Still reads as AI: <tells left>)
 
 ### Fixed
 Grouped by skill, one line each with file:line, as each skill's own format.

@@ -96,6 +96,14 @@ Smooth motion is part of looking expensive. Janky motion looks cheap, however go
 - **Prefetch the likely next page** on hover or with the Speculation Rules API (`<script type="speculationrules">`), so clicking feels instant.
 - **Cache what doesn't change.** Hashed file names with `Cache-Control: public, max-age=31536000, immutable`.
 
+### App-level fixes (when it's an app, not a page)
+- Skeleton screens while data loads; debounce search (~250 ms); paginate big API results; stream AI answers token by token.
+- Fire independent requests in parallel, not one after another; fetch shared data once instead of in every component.
+- Give every outside API a timeout; push slow work (emails, exports) to a background queue.
+- Select only the columns you need; pool database connections; cache hot reads (e.g. Redis); let the browser cache static assets.
+- Render on the server or at build time where you can; split the JS bundle by route.
+- Trace one slow request end to end before guessing, measure real users' load times, and test on a low-end phone, not your laptop on Wi-Fi.
+
 ## 9. Delivery
 
 - **Compression on** (Brotli or gzip) and a CDN in front. Most hosts (Vercel, Netlify, Cloudflare) do both by default; check the response headers.

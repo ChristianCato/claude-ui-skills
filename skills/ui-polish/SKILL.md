@@ -15,6 +15,8 @@ Make the interface feel designed by a person who cares, not generated. Every rul
 3. Apply the fixes. Prefer CSS over JS, native features over libraries.
 4. Report back in a short list grouped by section: what changed and why, in one line each. Flag anything you deliberately left alone.
 
+**Triage first.** Heavy slop gets the full pass. Light slop gets polish only: keep the brand, palette, type and layout, and put bigger ideas under "Worth considering". A good screen gets two or three small suggestions with exact values, applied only if the user agrees. Never change a good screen just to make it different.
+
 **Building something new:** treat every section as the baseline spec. Apply it from the first line of CSS.
 
 Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media (prefers-reduced-motion: no-preference)` or tone it down to opacity-only.
@@ -23,11 +25,11 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 
 ## 1. Remove the AI tells (do this first)
 
-- **Redundant eyebrows:** if the small label above a headline repeats the headline, delete it.
+- **Eyebrows:** delete the small line above a heading and reread. If no fact, destination or identifier was lost, it stays deleted. Open sections with nothing, a heading that starts with the subject, or a change of background instead.
 - **Borders around everything** make the page feel boxed in. Remove unnecessary hairlines; use spacing and surface colour to group instead.
 - **Pulsing green "live" dots:** remove them unless something is genuinely live.
-- **Generic glow** (blurred coloured blob behind a card or hero): replace with an elegant, considered gradient.
-- **Flat, smooth gradients** feel digital. Add subtle grain/noise texture (an SVG `feTurbulence` overlay at low opacity works).
+- **Generic glow** (blurred coloured blob behind a card or hero): remove it. Don't swap one trend for another (glass, grain, neon, bento).
+- **Gradients only as a small tone shift inside one neutral** (e.g. `#2b2b2b` to `#1f1f1f` on an active row), never hue to hue. Purple-to-blue, purple-to-pink and cyan-on-dark (gradient text included) are stock tells, as are a framework's default swatches used as-is (Tailwind indigo-500, violet-600, slate-900). Texture comes from the page's chosen material (web-design §2), not a grain overlay patched on.
 - **Nothing stands out:** fix the visual hierarchy. One clear focal point per view, and enlarge the primary CTA.
 - **Cramped:** open up leading and spacing so components breathe.
 - **Three identical cards with emoji icons:** let the content set the layout (four items, four columns) and give card styling only to the thing that has to stand out.
@@ -35,6 +37,11 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 - **Default font and everything centred:** pick type that suits the subject and left-align by default. Swapping the font alone won't fix a page with no other decisions in it.
 - **The "less AI" defaults are tells too:** warm cream with a serif and terracotta accent, or near-black with one acid-green highlight.
 - **Decoration instead of substance:** replace stock illustrations, abstract blobs and numbered markers (01 / 02 / 03) on things that aren't a sequence with real material from the subject: actual screens, real names, real units, real numbers.
+- **Hype badges:** `PRO`, `New ✨`, `Beta 🚀`, and the pill above the hero (`✨ Introducing X 2.0`) go. If the news is real, one quiet text link.
+- **Shouty small text:** labels, captions, table heads, tags and nav links at 15px or under are never uppercase or letter-spaced past 0.03em. Body face, one step smaller, sentence case. Monospace only for code and measurements, never as a "technical" costume.
+- **Template punctuation:** meta joined with middle dots (`A · B · C`), `Learn more →` arrows glued to link text, decorative dots before labels, `WORD - fragment` labels.
+- **Fake material:** an SVG/CSS drawing of an object bigger than an icon, a gradient box where a picture should be, or 24+ identical dots standing for a quantity. Set the number in type or use a real image.
+- **Swap test before handing over:** put a competitor's name in. If the screen still fits, push the copy, the visual and one signature detail harder.
 
 ## 2. Interaction laws
 
@@ -60,6 +67,39 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 - **Dropdowns/popovers: 150–250 ms.** Slower and the UI feels like it's thinking.
 - **Exits are shorter than entrances.** Nobody wants to watch something leave (e.g. enter 200 ms, exit 120–150 ms).
 - **Popovers start at scale 0.95, never 0.** Also set `transform-origin` to the trigger.
+- **One easing curve for the whole screen**, e.g. `cubic-bezier(0.22, 1, 0.36, 1)`. Hover/press/toggle 120–180 ms, entrances and sheets 300–500 ms, rise 6–12px, stagger at most six items.
+- **At most one entrance on load:** the main content fades and rises once. Not every block flying in from a different side.
+- **Content is visible with JavaScript off.** Hide reveal elements only under a `.js` class set by script, or use `@starting-style`.
+- **Never `transition: all`**, and never animate `width`, `height`, `top`, `left`, `margin` or `padding`. Name the properties; move with `transform` and `opacity`.
+- **Focus rings appear instantly.** Tooltips wait 800–1000 ms on hover, 0 ms on keyboard focus.
+- **Hover is one small signal on the container.** No `hover:scale` on ordinary cards, no zooming the image inside, nothing on non-interactive elements. (Craft moments like 3D tilt are the deliberate exception, one per page.)
+- **Anything that moves for more than 5 seconds** (marquee, loop, video) pauses on hover and focus, stops off screen and under reduced motion, and has a visible pause button.
+
+### Transitions AI skips unless asked
+Generated UIs swap states with no motion at all. This is @jonahwest.ai's list of 20 "high craft" transitions; where he names the detail that sells it, it's in quotes. Ask for these by name. Keep each under ~300 ms and turn them all off for `prefers-reduced-motion`.
+
+1. **3D tilt** on cards: rotate a few degrees toward the cursor, "glare under the cursor" (a radial highlight that follows it).
+2. **Number pop-in:** digits enter with "soft blur" + rise, not a hard swap.
+3. **Text state swaps** (Save → Saving → Saved): crossfade the label in place, width animating.
+4. **Confetti burst** on a big action, particles "landing on the button".
+5. **Gooey plus reveal:** a + button that blobs/morphs open into its options (SVG goo filter).
+6. **Icon swap:** "scale and blur" during the change.
+7. **Success check:** enters through a "heavy blur" into sharp.
+8. **Avatar group hover:** stacked avatars fan out / lift on hover.
+9. **Card stack hover:** cards spread with "spring overshoot".
+10. **Error state shake:** a few shakes that decay, "smaller last shake".
+11. **Input clear with dissolve:** clearing a field dissolves the text, it doesn't just vanish.
+12. **Skeleton loader and reveal:** "blurred cross-fade" from skeleton to content.
+13. **Text reveal:** lines stagger in, "second line trailing" the first.
+14. **Shimmer text:** a light sweep across text for loading/AI-thinking states.
+15. **Organic shimmer:** placeholder shimmer with an uneven "edge glow", not a flat bar.
+16. **Dropdown menu morph:** the menu "grows from the button" (transform-origin on the trigger).
+17. **Toast open/close:** slides in, others shift, exits faster than it entered.
+18. **Like button:** pop + "scattered particles".
+19. **Learn more hover:** the chevron becomes an "arrow opening up" (shaft draws in).
+20. **Checkbox check:** the tick path draws itself (`stroke-dashoffset`).
+
+Also check the basics generated code forgets: modal/sheet open and close, tab indicator sliding between tabs, accordion height (`grid-template-rows: 0fr → 1fr`), route changes (View Transitions API).
 
 ### Character (use with restraint)
 - **Ease in-out for movement.** Linear motion is how you spot a beginner. Use ease-out for things entering, ease-in for things leaving.
@@ -86,6 +126,10 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
   - Shadows barely show, so express elevation with lighter surfaces.
   - Tone down brand colours (lower chroma/lightness) so they don't vibrate.
 - **Product shots on white backgrounds:** `mix-blend-mode: multiply` makes the white disappear on light-tinted surfaces.
+- **Three text roles only:** primary, secondary, muted, all from one tinted neutral ramp. Muted is for meta and captions and stays near 4.5:1.
+- **Selected state** is a surface step plus a top hairline (`inset 0 1px 0 rgba(255,255,255,.12)`), not a gradient with a glow.
+- **Dark themes:** the primary button can be off-white with dark text, leaving the accent for one small place (selection, a key figure).
+- **Theme the browser bits:** `::selection`, `caret-color`, `scrollbar-color`.
 
 ## 5. Typography
 
@@ -96,16 +140,27 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 - **When stacking text, space by the smaller text's height** (roughly the smaller line-height as the gap).
 - **Sentence case for labels and buttons**, not Title Case.
 - **Match icon stroke to font weight.** A thin icon beside bold text looks sloppy.
+- **Fonts with character, five text styles max.** Pick a typeface with a point of view over the default sans, then define about five styles (display, heading, body, small, label) and use only those. Ten near-identical sizes is a tell.
+- **Two weights: 400 and 500**, 600 at most for rare emphasis. No 700–900 headings; hierarchy comes from size and colour.
+- **Tracking:** 0 under 16px; negative only from 40px (-0.02em) and 56px (-0.03em). Never tighten small text.
+- **No accented word in a heading** (one word in italic, colour or a highlight). A heading is one weight, one style, one colour; add stress with a line break or a second line at a second size. No italic for emphasis in body either.
+- **Size the headline by its length:** ≤20 characters at full display size, 21–50 display, 51–90 a step down or split at the sense break, over 90 rewrite. `text-wrap: balance` on headings, `pretty` on body. Check every manual `<br>` and lone last word at 375px and 1280px.
 
 ## 6. Spacing and layout
 
+- **Lay out on a 12-column grid** (`grid-template-columns: repeat(12, 1fr)`) and snap blocks to column spans, using the same few gaps everywhere (pick 3–4 spacing values and stop). Elements that line up across sections read as designed; centred stacks of cards read as generated.
 - **Nested radii:** inner radius = outer radius − padding.
+- **Optical centring:** triangles and play icons look off-centre when mathematically centred. Nudge them toward the point (`translateX(~8–15%)`).
 - **Headings have more space above than below**, so they belong to the content they introduce.
 - **Buttons:** more padding on the sides than top/bottom (roughly 2:1), and text size about half the button height.
 - **Shadows:** layer several small, soft shadows instead of one big one.
 - **Carousels/horizontal scrollers:** fade the edges with `mask-image: linear-gradient(...)`.
 - **Mobile height:** use `dvh` (or `svh`) instead of `100vh` to avoid Safari's toolbar issues.
 - **Tables:** right-align numbers and use `font-variant-numeric: tabular-nums` so digits line up.
+- **Multiples of 4** for every margin, padding, gap and fixed height (2 inside small controls). Hunt one-offs like `mt-[13px]` and snap them.
+- **Density:** compact panels ~16 padding, cards 20–24, page edges 24–32. Rows 32 compact, 36 default, 40–44 touch; one height per list.
+- **Radius scale by size:** tag 4–6, input/button 8–10, card 12–16, panel 14–20. Not everything is a pill.
+- **Surface ladder:** whitespace, then a hairline, then a tinted well, then a card. Cards only for things that are independently interactive. No card in a card, no border plus wide soft shadow, and an elevated surface is never darker than its canvas.
 
 ## 7. Forms, copy and CTAs
 
@@ -113,6 +168,8 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 - **Buttons say what they do.** "Create account", "Send invoice", not "Submit".
 - **Every empty state gets a CTA** that gets the user out of it.
 - **Landing page CTA: make it bigger than feels normal.**
+- **States never shift layout.** Keep the border width fixed and draw focus with `outline`. Inputs match the height of the button beside them. Reserve `min-height: 1lh` for helper/error text. Disabled: `opacity: .55`, `cursor: not-allowed`, plus the native attribute.
+- **Every control ships eight states:** default, hover, focus-visible, active, disabled, loading, error, success.
 
 ## 8. Hierarchy between controls
 
@@ -123,6 +180,8 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 - **Put rare actions in an overflow (⋯) menu**, with destructive ones last and separated.
 - **Offer presets before fine controls.** Give two or three named starting points; detailed settings sit beneath them.
 - **Use progressive disclosure.** Advanced sections are closed by default; long content folds, with the most-used part open.
+- **Shortcuts become small keycaps**; counts and meta become quiet muted text.
+- **Table rows need four distinct states:** header, value, selected, keyboard focus.
 
 ## 9. Icons and logos
 
@@ -130,6 +189,8 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 - **Give recurring concepts a simple icon** from one consistent set: same grid, `currentColor`, stroke matched to the font weight.
 - **Icons go beside words, not instead of them**, unless the icon is universally understood.
 - **The same thing always gets the same icon and colour**, across every screen and anything exported.
+- **Icons 16 or 18px, 1.5 stroke, coloured by their text role**, never their own colours. Same icon box width on every row, fixed 8–10px gap to the label. Categories that need colour get a small status dot.
+- **Logo = product name in the main family + one flat, single-colour mark.** Gradient tiles, sparkles, glossy orbs get redrawn flat.
 
 ## 10. Data display
 
@@ -162,3 +223,6 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 ### Worth considering
 - One or two bigger changes that need the owner's call.
 ```
+
+---
+Some rules adapted from [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0, changes made) and [Hallmark](https://github.com/Nutlope/hallmark) by Nutlope (MIT).

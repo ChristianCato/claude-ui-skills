@@ -34,6 +34,8 @@ There's a working example in [`example.html`](example.html): a recruitment campa
 - **Group related things** and separate groups with space, not borders around every card (ui-polish section 1).
 - **Align to a 12-column grid** with consistent gutters. Tiles in one row share a height.
 - **Density is fine** for tools used every day. Leave the air for marketing pages; experts want more on screen, as long as the hierarchy is clear.
+- **Real app proportions:** sidebar 240–280px, content capped around 1440–1600, top bar 56–64. Never shrink an app into a narrow centred column. Only add a sidebar past about seven destinations.
+- **One main chart is clearly the biggest thing:** at least two thirds of the width, 280–360 tall. Other blocks are smaller and a different kind (ranked list with thin bars, short table), never a second chart the same size.
 
 ## 3. KPI tiles
 
@@ -91,6 +93,7 @@ Four to six tiles at most. More than that and none of them stand out.
 - **Click to drill down** from a bar or row to its detail, and a way back.
 - **Export** to CSV for anything in a table.
 - **Remember settings** between visits.
+- **Filter, tab and pagination state lives in the URL**, so a view can be shared and survives a refresh.
 
 ## 9. States
 
@@ -135,3 +138,6 @@ The frequency-of-use rule from ui-polish matters most here: people open dashboar
 ### Worth considering
 - A weekly email of the top three tiles; most people only need those.
 ```
+
+---
+Some rules adapted from [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0, changes made) and [Hallmark](https://github.com/Nutlope/hallmark) by Nutlope (MIT).

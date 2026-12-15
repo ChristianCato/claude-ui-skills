@@ -26,6 +26,8 @@ Most people will see your page on a phone first, often one-handed, often on a tr
 - **Keep line length between about 45 and 75 characters** (`max-width: 65ch` on text blocks). A paragraph stretched across a 1440 px screen is hard to read.
 - **Reorder for mobile when the order matters.** On a phone, the call to action often belongs above the supporting image, not below it. Change the source order or use grid areas; don't hide content.
 - **Nothing scrolls sideways** at 320 px, except data tables, maps and deliberate carousels.
+- **`overflow-x: clip` on `html` and `body`**, never `hidden` (it breaks `position: sticky`). No `100vw` widths. Image grid tracks use `minmax(0, 1fr)`; flex children that must shrink get `min-width: 0`; display headings get `overflow-wrap: break-word`.
+- **Test at 1920×1080 too.** Cap the container around 1360–1520px so only the gutters grow, keep column counts above 1440, and give any `vw`-sized visual a `max-width`.
 
 ## 2. Type
 
@@ -60,12 +62,15 @@ Most people will see your page on a phone first, often one-handed, often on a tr
 - **The menu button is labelled** ("Menu" text, or `aria-label`) and at least 44 px.
 - **The open menu covers the screen or a large sheet,** with big tap targets, the main action included, and a clear close.
 - **Sticky headers stay short on mobile** (56 to 64 px) and can hide on scroll down, reappear on scroll up.
+- **Button labels and primary nav never wrap** anywhere from 320 to 1920 (shorten, then `white-space: nowrap`).
+- **Only one `position: sticky; top: 0`.** A second sticky element sits at `top: var(--nav-height)`.
 
 ## 7. Tables, charts and dashboards
 
 - **Wide tables:** keep them as tables with horizontal scroll inside a container, a sticky first column and a visible hint that it scrolls (a fade on the right edge). Or switch to stacked cards with labels when each row is read on its own.
 - **Charts get simpler, not smaller.** Fewer gridlines, fewer series, larger labels, and the key number written above the chart. A 12-series line chart can't be read at 360 px; show the top three and an "all" toggle.
 - **Dashboard tiles go to one or two columns,** most important first. Filters move into a sheet behind one button.
+- **A dense preview gets fewer rows and columns on mobile**, not zoomed out; no text inside it under 11px.
 
 ## 8. Forms on mobile
 
@@ -102,3 +107,6 @@ Most people will see your page on a phone first, often one-handed, often on a tr
 ### Worth considering
 - A sticky "Book a call" bar on mobile; the only CTA is currently at the bottom of the page.
 ```
+
+---
+Some rules adapted from [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0, changes made) and [Hallmark](https://github.com/Nutlope/hallmark) by Nutlope (MIT).

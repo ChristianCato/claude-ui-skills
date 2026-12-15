@@ -9,7 +9,12 @@ A landing page gets a few seconds. It should have one clear subject, a surface t
 
 ## How to use this skill
 
+**Start with [`choosing.md`](choosing.md).** It turns the brief and any existing site into a site type, the skills to run, a motion budget and the effects that fit. Then open only the pattern files those choices need.
+
+**Write a direction before the plan block:** Product; Character (two or three concrete words, with "clean", "modern", "sleek", "minimal" and "premium" banned); World (the place or material that tints the neutrals); Moments (one or two places colour lives); Signature (one small detail only this product would have). Show it and wait for a reply on new builds.
+
 **Building a new page:** decide these before writing any code, and write them down in one short block at the top of your plan:
+0. One aesthetic, named in a few words (e.g. "editorial print", "cinematic portrait on black", "swiss grid"). Left alone, AI averages several styles into none. Every later choice has to fit this one.
 1. The subject (section 1)
 2. The material (section 2)
 3. The three colours, by name and value (section 3)
@@ -29,7 +34,13 @@ Always respect `prefers-reduced-motion` (the reference footers jump straight to 
 - **Blow it up past the frame.** Let it run off the top, side or bottom of the viewport, or overlap the headline. Cropping says confidence; a small centred product says template.
 - **Real material only.** A photo, a cut-out, a render of the actual product. If there's no asset yet, leave a clearly labelled placeholder and ask for one. Don't fill the gap with a blob, a gradient orb or stock imagery.
 - **The headline works with the subject, not around it.** Short (one to five words), set large, and placed so the two read as one composition.
+- **Portrait hero recipe (personal sites, founders, creators):** a full-height photo of the person on pure black (`#000`, no gradient), with the name or headline set huge *behind* the head. Stack it as background → title → cut-out photo (transparent PNG or `mask-image`) so the head overlaps the letters. A soft glow behind the title (`text-shadow` or a blurred copy at low opacity) separates it from the black.
+- **App product screens, same idea:** the product huge, the name set enormous behind it, the background tinted from the product's own colour. A flat white card with a small product photo is the default to beat.
+- **Short preloader and media switch** suit portfolios and brand sites: a preloader only if it hides real load (under ~1.5 s), and hovering thumbnails swaps the hero image. Never on paid-traffic pages.
 - **Check the crop at every width.** On mobile the subject often needs a different crop (`object-position`, art-directed `<picture>` sources), not just a smaller copy.
+- **Fold check at 1280×800:** headline, the sentence under it, the primary action and the visual's focal point all show without scrolling. No dead empty band; the product view can start low and run off the bottom to invite a scroll. Fill spare height with a bigger visual or type, never more copy.
+- **If the product exists, screenshot it** in a telling state rather than building a styled-div mock. Never draw fake browser chrome (traffic lights, URL pill); one device frame at most; check captures for personal data.
+- **Log in is a quiet text link** beside the one nav button, not a second button.
 
 ## 2. Physical textures over digital backgrounds
 
@@ -137,6 +148,8 @@ Skip the test only for small pages, or when one pattern scored at least 3 points
 - **Products and apps:** the interactions matter most, because they're what people touch every day. Keep them fast (ui-polish section 2, frequency of use).
 - **Never a preloader** on a page that loads in under a second. It's a delay dressed up as an effect.
 - **Copy the reference, then adapt.** Read the chosen pattern's HTML file, keep its structure and script, and replace the content, colours and type. Don't rebuild it from a description.
+- **Every section below the hero needs mass:** its widest row spans 10+ of 12 columns and holds a visual 360px+ tall, three or four items across, a list of three or more rows, or a statement at heading size. A heading plus a paragraph isn't a section. No more than two neighbouring sections with the same skeleton; follow a dense section with a quiet one.
+- **End on the visitor's job** (the booking, the buy box, the next date), not a stock email sign-up. A figures row only for numbers the user actually gave; a steps section only for a real process.
 
 ## 6. Type and images
 
@@ -152,7 +165,7 @@ The fastest way to look generated is the default font and a stock photo.
 | Libre Caslon Text | Work Sans | Traditional, trustworthy |
 | IBM Plex Serif | IBM Plex Sans (+ Plex Mono) | Technical, precise; good for dashboards |
 
-- **Avoid as defaults:** Inter, Space Grotesk, Poppins and Montserrat for display. They're fine faces; they're also what every generated page uses.
+- **Avoid as defaults:** Inter, Space Grotesk, Poppins and Montserrat for display, and the DM Sans + DM Serif pairing Claude reaches for when told to avoid Inter. They're fine faces; they're also what every generated page uses.
 - **Load only the weights you use**, and set a type scale of five to seven sizes with clear jumps between them.
 - **Display sizes are big:** hero headlines between 64 and 140 px on desktop with tight line-height (0.9 to 1.05) and slight negative letter-spacing.
 
@@ -163,6 +176,9 @@ The fastest way to look generated is the default font and a stock photo.
 - **Image colour belongs to the palette.** Sample the footer or section colour from the photo next to it (the parallax footer does this), or grade the photos towards the palette.
 
 ---
+- **Scale:** h2 at least 40px at 1440 (~52 default), hero ~1.5× the h2, h2 ~2× item titles. Section gaps 120px+ and varied (120, 144, 176), never one uniform gap.
+- **Photos below the hero take at most a third of the page**, and two photo-led sections never touch. Text over a photo sits on its calmest part with a one-sided scrim and reaches 4.5:1. Frame photos with an inset 1px outline at 6–10% ink (`outline-offset: -1px`), not border plus shadow.
+- **Generated images:** prompt with one-sentence subject, simple setting, light and palette naming the page background hex, one style, calm space where text will sit, and exclusions (no text, logos, UI, watermark). Ask at 2× display size. Never ask for grain (it bakes in artefacts); blend edges into the page with `mask-image: radial-gradient(closest-side, #000 70%, transparent)`.
 
 ## Review output format
 
@@ -186,3 +202,6 @@ The fastest way to look generated is the default font and a stock photo.
 ### Worth considering
 - One or two bigger changes that need the owner's call.
 ```
+
+---
+Some rules adapted from [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0, changes made) and [Hallmark](https://github.com/Nutlope/hallmark) by Nutlope (MIT).

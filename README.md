@@ -31,6 +31,8 @@ Each skill reads the code, lists every problem with its file and line, applies t
 
 The score is there to tell you where the next hour should go, so the report always ends with the three fixes that would add the most points. It also writes the HTML report card above into `.ui-review/report.html` and keeps a history, so you can see a page improve across reviews.
 
+Before it re-scores, it gives one overall verdict on whether the page still looks AI-made: the `no-ai-tells` checks, a swap test (put a competitor's name in and see if the page still fits), and a fresh reviewer that sees only the screenshots. The report card shows **Reads as designed** or **Still reads as AI**, plus the tells that are left.
+
 | Overall | Verdict |
 | --- | --- |
 | 90–100 | Ship it |
@@ -50,6 +52,9 @@ The checks fix a page once it exists. This decides what the page is before any c
 - **Patterns for each slot** from the demo library below (hero, navigation, sections, interactions, footer), plus a type pairing and one image treatment for the whole page.
 
 ### How it chooses
+
+It starts from the brief. [`choosing.md`](skills/web-design/choosing.md) has Claude answer four questions: what's the one job, who arrives and on what, what already exists, and what a great site of this type would do. That gives a site type (recruitment campaign, local service, SaaS, shop, portfolio, launch, venue, editorial, app screen or dashboard). The type decides which skills run, how much motion the page can carry and which effects suit it. Claude only opens the pattern files those choices need, so it doesn't spend tokens on the rest.
+
 
 The first time I let Claude loose on the library, every site came back with the same five patterns: whichever was listed first on each shelf. So choosing is now a process, not a glance:
 
@@ -150,7 +155,7 @@ Each skill is one Markdown file. Every rule is a default, and the skills tell Cl
 claude-ui-skills/
 ├── skills/
 │   ├── ui-review/          SKILL.md, report-template.html
-│   ├── web-design/         SKILL.md, catalogue.md, compare.html, plus heroes/ navigation/ sections/ interactions/ footers/
+│   ├── web-design/         SKILL.md, choosing.md, catalogue.md, compare.html, plus heroes/ navigation/ sections/ interactions/ footers/
 │   ├── ui-dashboards/      SKILL.md, example.html
 │   ├── ui-polish/          SKILL.md
 │   ├── ui-copy/            SKILL.md
@@ -165,5 +170,7 @@ claude-ui-skills/
 ---
 
 If a rule here has made something worse for you, or you've spotted a tell I've missed, open an issue. I'd rather know.
+
+Some rules are adapted from [Hallmark](https://github.com/Nutlope/hallmark) (MIT) and [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0). The transitions list comes from [@jonahwest.ai](https://www.instagram.com/jonahwest.ai/).
 
 [Christian Cato](https://github.com/ChristianCato). MIT licence, so use it however you like.

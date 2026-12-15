@@ -170,7 +170,7 @@
     <section class="block" id="demos">
       <div class="eyebrowless">
         <h2>Working, not described.</h2>
-        <p>Every pattern in web-design has a real page you can scroll through, one HTML file each with no libraries. Claude copies these instead of rebuilding effects from a sentence, which is why they come out moving instead of flat.</p>
+        <p>Every pattern in web-design has a real page you can scroll through, one HTML file each with no libraries. Claude scores every one against the project's content, builds the top two side by side, and copies the winner instead of rebuilding an effect from a sentence.</p>
       </div>
       <div id="shelves"></div>
       <div class="feature">
@@ -216,11 +216,11 @@ cp -r claude-ui-skills/skills/* ~/.claude/skills/</pre><button class="copy" type
     ['ui-review', 'Runs everything in order, scores each area out of 100 and writes a report card with the next three fixes.', 'Start here'],
   ];
   const SHELVES = [
-    ['heroes', 'Heroes', [['subject-breaks-frame', 'Subject breaks the frame'], ['kinetic-type', 'Kinetic type'], ['pinned-product', 'Pinned product'], ['media-zoom-out', 'Media zoom-out'], ['split-hero', 'Split hero']]],
-    ['navigation', 'Navigation', [['hide-on-scroll', 'Hide on scroll'], ['fullscreen-menu', 'Fullscreen menu'], ['moving-indicator', 'Moving indicator'], ['morphing-pill', 'Morphing pill']]],
-    ['sections', 'Section transitions', [['colour-shift', 'Colour shift'], ['horizontal-scroll', 'Horizontal scroll'], ['stacking-cards', 'Stacking cards'], ['text-fill', 'Text fill'], ['count-up', 'Count up']]],
-    ['interactions', 'Micro-interactions', [['magnetic-button', 'Magnetic button'], ['save-confirm', 'Save and confirm'], ['card-expand', 'Card expand'], ['preloader', 'Preloader'], ['popover-menu', 'Popover and toasts']]],
-    ['footers', 'Footers', [['frosted-glass', 'Frosted glass'], ['background-reveal', 'Background reveal'], ['stretching-letters', 'Stretching letters'], ['parallax-reveal', 'Parallax reveal'], ['blurred-logo', 'Blurred logo'], ['staircase', 'Staircase'], ['hover-letters', 'Hover letters']]],
+    ['heroes', 'Heroes', [['subject-breaks-frame', 'Subject breaks the frame', 'One great product or person photo'], ['kinetic-type', 'Kinetic type', 'Text-led brands with a strong line'], ['pinned-product', 'Pinned product', 'A product with several features'], ['media-zoom-out', 'Media zoom-out', 'One great place or venue photo'], ['split-hero', 'Split hero', 'Portfolios with lots of photos']]],
+    ['navigation', 'Navigation', [['hide-on-scroll', 'Hide on scroll', 'Long pages people read through'], ['fullscreen-menu', 'Fullscreen menu', 'Brand sites with a few big sections'], ['moving-indicator', 'Moving indicator', 'Sites with five or more pages'], ['morphing-pill', 'Morphing pill', 'Short navs on single-page sites']]],
+    ['sections', 'Section transitions', [['colour-shift', 'Colour shift', 'Stories told in chapters'], ['horizontal-scroll', 'Horizontal scroll', 'Steps, itineraries, collections'], ['stacking-cards', 'Stacking cards', 'Three to five equal offers'], ['text-fill', 'Text fill', 'One strong statement'], ['count-up', 'Count up', 'Real numbers worth showing']]],
+    ['interactions', 'Micro-interactions', [['magnetic-button', 'Magnetic button', 'One hero CTA, desktop audiences'], ['save-confirm', 'Save and confirm', 'Forms and apps that save'], ['card-expand', 'Card expand', 'Grids of work or products'], ['preloader', 'Preloader', 'Heavy media brands, rarely'], ['popover-menu', 'Popover and toasts', 'Apps and tools with actions']]],
+    ['footers', 'Footers', [['frosted-glass', 'Frosted glass', 'Pages that end on one action'], ['background-reveal', 'Background reveal', 'Places, travel, hospitality'], ['stretching-letters', 'Stretching letters', 'Loud brands, short names'], ['parallax-reveal', 'Parallax reveal', 'A strong image at the end'], ['blurred-logo', 'Blurred logo', 'Product brands with a strong name'], ['staircase', 'Staircase', 'Bold, geometric B2B brands'], ['hover-letters', 'Hover letters', 'Short names, lots of photos']]],
   ];
   document.getElementById('skill-list').innerHTML = SKILLS.map(([name, what, tag], i) =>
     `<li><a href="https://github.com/ChristianCato/claude-ui-skills/blob/main/skills/${name}/SKILL.md"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="name">${name}${tag ? `<span class="tag">${tag}</span>` : ''}</span><span class="what">${what}</span><span class="cmd mono">/${name}</span></a></li>`).join('');
@@ -228,7 +228,7 @@ cp -r claude-ui-skills/skills/* ~/.claude/skills/</pre><button class="copy" type
 
   document.getElementById('shelves').innerHTML = SHELVES.map(([dir, title, items]) =>
     `<div class="shelf"><div class="shelf-head"><h3>${title}</h3><a href="skills/web-design/${dir}/">All ${items.length} →</a></div>
-      <div class="row">${items.map(([file, name]) => `<a class="demo" href="skills/web-design/${dir}/${file}.html"><div class="frame"><img src="assets/${dir}/${file}.webp" alt="${name}, recorded" loading="lazy"></div><b>${name}</b></a>`).join('')}</div></div>`).join('');
+      <div class="row">${items.map(([file, name, best]) => `<a class="demo" href="skills/web-design/${dir}/${file}.html"><div class="frame"><img src="assets/${dir}/${file}.webp" alt="${name}, recorded" loading="lazy"></div><b>${name}</b><span>Best for: ${best.toLowerCase()}</span></a>`).join('')}</div></div>`).join('');
 
   // The proofread line types itself after the strike-through lands
   const typed = document.getElementById('typed'), text = 'Send invoices in two clicks';

@@ -13,9 +13,9 @@ A landing page gets a few seconds. It should have one clear subject, a surface t
 1. The subject (section 1)
 2. The material (section 2)
 3. The three colours, by name and value (section 3)
-4. The signature moment, from the demo library (sections 4 and 5)
+4. The patterns for each slot (hero, navigation, sections, interactions, footer), chosen with the scoring in section 5, with the score table in the plan
 
-Then build, then run `ui-polish` and `ui-copy` over the result.
+Then test the top two for the hero and the signature moment side by side (section 5, step 4), build the winner, and run `ui-polish` and `ui-copy` over the result.
 
 **Reviewing an existing page:** go through sections 1 to 4 in order, note every miss with file/line and the fix, apply the fixes, and report in the format at the end.
 
@@ -60,17 +60,7 @@ Checks:
 
 Most sites end with a grey block of links. The footer is the last thing people see, so make it the signature moment. Pick **one** of these and keep the real links (navigation, contact, legal) readable inside it.
 
-**Start from the working file, not from memory.** Each pattern has a complete, tested reference in [`footers/`](footers/) next to this skill: one self-contained HTML file, no libraries. Read the matching file, copy its structure and its script, then swap in the project's content, colours and type. Don't rebuild an effect from the description below; that's how you get a flat version that doesn't move.
-
-| Pattern | What happens | Reference |
-| --- | --- | --- |
-| **Frosted glass** | The closing call to action stays pinned and shrinks as you scroll, then the footer slides up over it with a frosted blur. | [`footers/frosted-glass.html`](footers/frosted-glass.html) |
-| **Background reveal** | A photo fades in and zooms out behind the last line, the text turns white with it, then the footer rises over the top. | [`footers/background-reveal.html`](footers/background-reveal.html) |
-| **Stretching letters** | Each letter of a huge wordmark stretches downward to its own length, on a spring, so it overshoots and settles. | [`footers/stretching-letters.html`](footers/stretching-letters.html) |
-| **Parallax reveal** | The footer is fixed underneath the page and comes out from under the last image, moving slower than the page, in a colour sampled from that image. | [`footers/parallax-reveal.html`](footers/parallax-reveal.html) |
-| **Blurred logo** | A huge logo rises into place half behind the footer; the footer's backdrop blur frosts the half it covers. | [`footers/blurred-logo.html`](footers/blurred-logo.html) |
-| **Staircase** | Bars slide in from alternate sides and lock into a staircase that leads into the footer, and again at the very bottom. | [`footers/staircase.html`](footers/staircase.html) |
-| **Hover letters** | Each letter of the wordmark opens into a photo under the cursor. | [`footers/hover-letters.html`](footers/hover-letters.html) |
+**Start from the working file, not from memory.** Each of the seven footers has a complete, tested reference in [`footers/`](footers/) next to this skill: one self-contained HTML file, no libraries. Choose one with the scoring in section 5 (their needs and fit are in [`catalogue.md`](catalogue.md)), then read that file, copy its structure and its script, and swap in the project's content, colours and type. Don't rebuild an effect from a description; that's how you get a flat version that doesn't move.
 
 **What makes it move like the real thing.** The flat versions all make the same mistakes. Avoid them:
 - **Tie the effect to scroll position continuously.** It should track the scrollbar frame by frame, not fire once when the footer enters the screen.
@@ -81,28 +71,72 @@ Most sites end with a grey block of links. The footer is the last thing people s
 - **Make it big enough to notice.** Wordmarks at 20 to 35vw, stretches of 1.5 to 3 times, blurs of 24 to 30px. Subtle versions of these patterns just look broken.
 
 Rules for all of them:
-- **One signature moment per page.** Two big effects cancel out. Navigation, section transitions and micro-interactions (section 5) support it and stay quieter.
+- **One signature moment per page.** Two big effects cancel out. The other slots (section 5) support it and stay quieter.
 - **Performance:** `backdrop-filter` and large blurs are expensive. Keep the blurred area small, avoid stacking blurs, and test on a mid-range phone.
 - **Reduced motion:** show the end state with no movement.
 - **The footer still works as a footer.** Links readable, tappable (44px targets), and in a sensible order with keyboard focus visible.
 
-## 5. The rest of the page: the demo library
+## 5. Choosing patterns: inventory, score, test
 
-Footers are one shelf of a bigger library. Every folder below sits next to this skill and holds working, single-file references built to the same standard, plus an `index.html` listing them. The same rule applies: **read the reference, copy its structure and script, then adapt.** Pick at most one hero effect, and keep the others in a supporting role.
+The library has 26 working patterns in five folders next to this skill: [`heroes/`](heroes/), [`navigation/`](navigation/), [`sections/`](sections/), [`interactions/`](interactions/) and [`footers/`](footers/). [`catalogue.md`](catalogue.md) says what each one needs, what it suits and when to avoid it. **Read the catalogue before choosing anything.**
 
-| Folder | Use it for | What's in it |
+**Why this section exists:** left alone, Claude picks the first pattern it reads on every shelf, every time, so every site ends up with the same hero, nav and footer. The order of a list is not a recommendation. The steps below make the choice come from the project instead.
+
+### Step 1: take an inventory of the project
+
+Before looking at any pattern, write down in the plan:
+- **Assets:** what imagery and content actually exists. One product photo? A cut-out? One great landscape? Twenty project photos? None? Real numbers? A sequence of steps? A strong one-paragraph statement? If you don't know, ask; don't assume photos exist.
+- **Personality:** two words from *calm, bold, playful, premium, technical, warm, editorial*.
+- **Goal:** the one thing the page must get people to do.
+- **Audience and device:** mostly phone or mostly desktop? Paid traffic (speed matters most) or people who chose to visit?
+- **Name length:** the brand or wordmark, since several patterns depend on it.
+
+### Step 2: score every pattern in each slot
+
+For each slot (hero, navigation, section transitions, interactions, footer), go through **every** pattern in that slot's catalogue table, not just the first few, and score it:
+
+| Criterion | Points | How to judge |
 | --- | --- | --- |
-| [`heroes/`](heroes/) | The first screen: the subject and the headline | A subject that breaks the frame and tilts with the cursor, kinetic type, a product pinned while features scroll past, a photo that zooms out into the layout, a split hero moving in opposite directions |
-| [`navigation/`](navigation/) | Getting around without the nav taking over | A bar that hides on scroll down and returns on scroll up, a fullscreen menu with a circular reveal, an indicator that glides between items, a full-width bar that morphs into a floating pill |
-| [`sections/`](sections/) | Moving between sections so the page flows | Background colour that blends between sections, a pinned sideways-scrolling row, cards that stack, a statement that fills in as you read, numbers that count up with a chart that draws in |
-| [`interactions/`](interactions/) | Small moments that make it feel expensive | A magnetic button, save with loading and a drawn tick, a card that expands into its detail view, a counting preloader with a curtain wipe, popovers and stacking toasts |
-| [`footers/`](footers/) | The ending (section 4) | Seven footers |
+| **Needs met** | gate, then 0 to 3 | If the project lacks what "Needs" asks for, the pattern is out: score 0 and stop. Otherwise 3 if the content is strong, 2 if adequate, 1 if you'd have to stretch it |
+| **Personality fit** | 0 to 3 | How well "Suits" matches the two personality words |
+| **Goal fit** | 0 to 2 | Does the effect help the page's one job, or just decorate? |
+| **Device and speed fit** | 0 to 2 | Check "Avoid when" and "Cost" against the audience: hover-only patterns on phone traffic, heavy blur on paid landing pages, and so on |
+| **Freshness** | −1 to 0 | −1 if you used it on one of the last three projects you know about (see the history file below), unless it scores clearly higher than anything else |
 
-Choosing:
-- **Marketing site or portfolio:** one hero effect, a quiet nav (hide-on-scroll or morphing pill), one or two section transitions, and one footer. That's plenty.
-- **Landing page with one job:** a strong static hero with the subject huge, a magnetic or simply large CTA, no preloader, no fullscreen menu. Speed matters more than spectacle here.
-- **Product or app:** the interactions folder is the one that matters. Save, expand, popover and toast are what people touch every day, so keep them fast (ui-polish section 2, frequency of use).
+Write the table into the plan with a one-line reason for each score, including for the patterns you reject. The highest total wins the slot. On a tie, choose the one that uses content this project has and others wouldn't.
+
+Section transitions are optional: use zero, one or two, and only where a section's content matches the pattern's "Needs" (numbers for `count-up`, a sequence for `horizontal-scroll`). Micro-interactions follow the page's real actions; don't add one that has no job.
+
+**Sanity check before moving on:** if your picks across the slots are all the patterns you'd have picked without the scoring, or the same set as your last project, re-read the inventory. A coffee roaster, an accountancy firm and a music festival should not end up with the same five patterns.
+
+### Step 3: keep a history
+
+Append the choices to `~/.claude/web-design-history.md` (create it if it doesn't exist), one line per project: date, project, and the pattern chosen for each slot. Read the last three lines before scoring, for the freshness criterion. If the file can't be written (a cloud or sandboxed session), say so and skip this step.
+
+### Step 4: test the top two
+
+For the **hero** and for the **signature moment** (usually the footer), don't trust the scores alone. Build the top two candidates with the project's real content, colours and type, and compare them:
+
+1. Make each one a standalone page, for example `variants/hero-a.html` and `variants/hero-b.html`, from the reference files.
+2. Serve the folder (`npx serve .` or `python -m http.server`) and open [`compare.html`](compare.html) from this skill, copied into the project, with both pages: `compare.html?a=variants/hero-a.html&b=variants/hero-b.html`. It shows them side by side with scrolling synced, at desktop or phone width.
+3. Scroll through both at 1440 px and at 390 px, and take screenshots at the start, middle and end of each effect if a browser tool is available.
+4. Judge them on five questions:
+   - Is the subject or message clear in the first second, at both widths?
+   - Is every line of copy readable at every scroll position?
+   - Does the effect say something about this brand, or would it fit any site?
+   - Does it run smoothly? (No visible stutter; in Chrome's Performance panel, no long frames during the effect.)
+   - Does it still work with reduced motion turned on?
+5. Show the user both, with screenshots and your recommendation and the reason, and let them choose unless they've told you to decide. Then delete the losing variant and build the page around the winner.
+
+Skip the test only for small pages, or when one pattern scored at least 3 points clear of the next.
+
+### Combining patterns
+
+- **One signature moment per page.** Decide which slot carries it: usually the one where the project's strongest asset lives (the great photo, the punchy wordmark, the real numbers). Every other slot still gets its best-scoring pattern, built quieter: roughly half the movement and duration of the reference, no pinning, and no second use of the hero's photo. If the hero and footer both want the same single image, give the footer a different crop or the next-best pattern that doesn't need it.
+- **Landing pages with one job:** a strong hero, a large call to action, no preloader, no fullscreen menu. Speed matters more than spectacle.
+- **Products and apps:** the interactions matter most, because they're what people touch every day. Keep them fast (ui-polish section 2, frequency of use).
 - **Never a preloader** on a page that loads in under a second. It's a delay dressed up as an effect.
+- **Copy the reference, then adapt.** Read the chosen pattern's HTML file, keep its structure and script, and replace the content, colours and type. Don't rebuild it from a description.
 
 ## 6. Type and images
 
@@ -139,7 +173,8 @@ The fastest way to look generated is the default font and a stock photo.
 - Subject: <what, how it's cropped>
 - Material: <texture>
 - Colours: <Neutral (value)>, <Colour (value)>, <Accent (value), used on>
-- Signature moment: <footer pattern or hero interaction>
+- Patterns: hero <pattern> (9, beat <runner-up> 7 in the side-by-side test), nav <pattern>, sections <patterns or none>, footer <pattern>
+- Rejected: <pattern>, no strong photo; <pattern>, mostly phone traffic
 
 ### Fixed
 - [Subject] Product scaled from 40% to 120% of hero height, cropped off right edge (Hero.tsx:24)

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare two variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  Side-by-side comparison for two variants of a page, with synced scrolling.
+  Usage (serve the folder first, e.g. `npx serve .` or `python -m http.server`, because browsers block this between file:// pages):
+    compare.html?a=variants/hero-a.html&b=variants/hero-b.html
+  Optional: &w=390 to start at phone width, &la=Kinetic%20type&lb=Media%20zoom-out for labels.
+-->
+<style>
+  :root { --paper: oklch(0.965 0.006 255); --ink: oklch(0.2 0.025 262); --muted: oklch(0.5 0.02 262); --faint: oklch(0.2 0.025 262 / 0.1); --proof: oklch(0.56 0.18 28); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--paper); color: var(--ink); font: 400 14px/1.4 "Hanken Grotesk", system-ui, sans-serif; display: grid; grid-template-rows: auto 1fr; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--faint); flex-wrap: wrap; }
+  header b { font-weight: 600; font-size: 15px; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: oklch(1 0 0); box-shadow: 0 0 0 1px var(--faint); }
+  .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 999px; font: 500 13px "Hanken Grotesk", sans-serif; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); cursor: pointer; }
+  .hint { margin-left: auto; color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; min-height: 0; }
+  .pane { display: grid; grid-template-rows: auto 1fr; gap: 10px; min-height: 0; }
+  .pane .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .pane .tag { font-weight: 600; }
+  .pane .tag i { font-style: normal; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 12px; margin-right: 8px; }
+  .pane a { color: var(--muted); font-size: 13px; }
+  .stage { position: relative; overflow: hidden; border-radius: 14px; background: oklch(1 0 0); box-shadow: 0 1px 2px oklch(0.2 0.03 262 / 0.06), 0 12px 30px -16px oklch(0.2 0.03 262 / 0.35); min-height: 0; }
+  .stage iframe { position: absolute; top: 0; left: 50%; border: 0; transform-origin: top center; background: #fff; }
+  .empty { padding: 40px; color: var(--muted); max-width: 52ch; line-height: 1.6; }
+  .empty code { background: oklch(1 0 0); padding: 2px 6px; border-radius: 6px; box-shadow: 0 0 0 1px var(--faint); }
+</style>
+</head>
+<body>
+  <header>
+    <b>Compare</b>
+    <div class="seg" role="group" aria-label="Width">
+      <button type="button" data-w="1440">Desktop 1440</button><button type="button" data-w="1024">Tablet 1024</button><button type="button" data-w="390">Phone 390</button>
+    </div>
+    <label><input type="checkbox" id="sync" checked> Sync scrolling</label>
+    <span class="hint">Scroll either side. Both pages run at the chosen width, scaled to fit.</span>
+  </header>
+  <main id="main"></main>
+
+<script>
+  // ponytail: two same-origin iframes and a proportional scroll sync, nothing more.
+  const q = new URLSearchParams(location.search);
+  const sides = [['a', q.get('a'), q.get('la')], ['b', q.get('b'), q.get('lb')]];
+  const main = document.getElementById('main');
+  let width = +(q.get('w') || 1440);
+
+  if (!sides[0][1] || !sides[1][1]) {
+    main.style.display = 'block';
+    main.innerHTML = `<p class="empty">Add two pages to compare: <code>compare.html?a=variants/hero-a.html&amp;b=variants/hero-b.html</code>. Serve the folder over http first (<code>npx serve .</code> or <code>python -m http.server</code>); browsers won't let one local file read another's scroll position.</p>`;
+  } else {
+    main.innerHTML = sides.map(([k, src, label]) => `<section class="pane"><div class="top"><span class="tag"><i>${k.toUpperCase()}</i>${label || src.split('/').pop().replace('.html', '')}</span><a href="${src}" target="_blank" rel="noopener">Open on its own ↗</a></div><div class="stage"><iframe id="f-${k}" src="${src}" title="Variant ${k.toUpperCase()}"></iframe></div></section>`).join('');
+  }
+
+  const frames = () => [...document.querySelectorAll('iframe')];
+  function fit() {
+    for (const f of frames()) {
+      const stage = f.parentElement, scale = Math.min(1, stage.clientWidth / width);
+      f.style.width = width + 'px';
+      f.style.height = (stage.clientHeight / scale) + 'px';
+      f.style.transform = `translateX(-50%) scale(${scale})`;
+    }
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === width));
+  }
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { width = +b.dataset.w; fit(); }));
+  addEventListener('resize', fit);
+
+  // Scroll sync by proportion of each page's scrollable height, so pages of different lengths stay at the same point in their story
+  let leader = null;
+  frames().forEach(f => f.addEventListener('load', () => {
+    let win; try { win = f.contentWindow; win.document; } catch { return; }
+    win.addEventListener('scroll', () => {
+      if (!document.getElementById('sync').checked) return;
+      if (leader && leader !== f) return;
+      leader = f; clearTimeout(f._t); f._t = setTimeout(() => leader = null, 120);
+      const d = win.document.documentElement, p = win.scrollY / Math.max(1, d.scrollHeight - win.innerHeight);
+      for (const o of frames()) if (o !== f) { const od = o.contentWindow.document.documentElement; o.contentWindow.scrollTo(0, p * (od.scrollHeight - o.contentWindow.innerHeight)); }
+    }, { passive: true });
+  }));
+  fit();
+</script>
+</body>
+</html>

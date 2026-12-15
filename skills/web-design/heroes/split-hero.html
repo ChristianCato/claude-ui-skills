@@ -42,7 +42,9 @@
   .next a { color: inherit; }
   footer { padding: 0 5vw 6vh; font-size: 14px; opacity: 0.6; }
 
+  .lede .narrow { display: none; }
   @media (max-width: 760px) {
+    .lede .wide { display: none; } .lede .narrow { display: inline; }
     .stage { height: auto; } .pin { position: static; height: auto; grid-template-columns: 1fr; grid-template-rows: auto; overflow: visible; }
     .text { min-height: 90svh; } .reel { display: none; } .bar nav { display: none; }
     .col { transform: none !important; padding: 0 4vw; gap: 4vw; } .col figure { height: 70svh; }
@@ -57,7 +59,7 @@
         <div class="bar"><strong>Haldane Pryce</strong><nav><a href="#">Projects</a><a href="#">Studio</a><a href="#">Contact</a></nav></div>
         <h1>Buildings that <em>age well.</em></h1>
         <div>
-          <p class="lede">Scroll down: the photos rise on the right while the project list rolls down on the left, and the text stays put.</p>
+          <p class="lede"><span class="wide">Scroll down: the photos rise on the right while the project list rolls down on the left, and the text stays put.</span><span class="narrow">On a phone this becomes a simple stack: the text first, then the photos. Open it on a wider screen to see the split.</span></p>
           <div class="reel" aria-label="Projects">
             <ol>
               <li><b>05</b><span>Harbourside Court, Bristol</span><span>2025</span></li>

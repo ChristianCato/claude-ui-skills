@@ -47,7 +47,16 @@ The checks fix a page once it exists. This decides what the page is before any c
 - **A subject**, blown up past the edge of the frame. One person or one product, real, cropped with confidence.
 - **A material** for the background, like paper, concrete or frosted glass, picked from the subject's world. Flat fills and smooth gradients are out.
 - **Three colours.** A neutral and a colour, one dark and one light, for the background and the type. The accent comes from turning the colour at least 120° round the wheel, and it only goes on the subject, one word or the main button. The subject, texture and colour steps come from [a reel by @anthonyalxnder](https://www.instagram.com/reel/Df2ty9tSdaE/).
-- **A signature moment** from the demo library below, plus a type pairing and one image treatment for the whole page.
+- **Patterns for each slot** from the demo library below (hero, navigation, sections, interactions, footer), plus a type pairing and one image treatment for the whole page.
+
+### How it chooses
+
+The first time I let Claude loose on the library, every site came back with the same five patterns: whichever was listed first on each shelf. So choosing is now a process, not a glance:
+
+1. **Inventory.** Before looking at any pattern, Claude writes down what the project actually has (one great product photo, thirty venue shots, real numbers, a strong statement, nothing at all), two words of personality, the page's one goal and whether the audience is on phones.
+2. **Score every pattern.** [`catalogue.md`](skills/web-design/catalogue.md) says what each of the 26 needs, suits and should avoid. A pattern whose needs aren't met is out, however good it looks. The rest are scored on fit and the table goes in the plan, rejections included.
+3. **Remember.** Choices go into a history file so the same picks don't repeat across projects.
+4. **Test the top two.** For the hero and the signature moment, Claude builds both with the real content and opens them in [`compare.html`](skills/web-design/compare.html), a side-by-side view with synced scrolling at desktop and phone width. It judges them on five questions (clear in a second, readable throughout, says something about this brand, smooth, works with reduced motion) and brings you both with a recommendation.
 
 ### The demo library
 
@@ -141,7 +150,7 @@ Each skill is one Markdown file. Every rule is a default, and the skills tell Cl
 claude-ui-skills/
 ├── skills/
 │   ├── ui-review/          SKILL.md, report-template.html
-│   ├── web-design/         SKILL.md, plus heroes/ navigation/ sections/ interactions/ footers/
+│   ├── web-design/         SKILL.md, catalogue.md, compare.html, plus heroes/ navigation/ sections/ interactions/ footers/
 │   ├── ui-dashboards/      SKILL.md, example.html
 │   ├── ui-polish/          SKILL.md
 │   ├── ui-copy/            SKILL.md

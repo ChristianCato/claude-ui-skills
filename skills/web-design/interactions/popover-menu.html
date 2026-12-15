@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Popover menu and toasts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Paper, Navy, and Amber (navy's hue 260 turned 175° round the wheel) */
+  :root { --paper: oklch(0.965 0.006 260); --navy: oklch(0.26 0.06 260); --amber: oklch(0.8 0.15 75); --muted: oklch(0.48 0.03 260); --line: oklch(0.26 0.06 260 / 0.12); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--navy); font: 400 16px/1.5 "Hanken Grotesk", system-ui, sans-serif; padding: 6vh 6vw; min-height: 100svh; }
+  .intro { max-width: 46ch; margin-bottom: 6vh; }
+  .intro h1 { font: 400 clamp(36px, 4.4vw, 64px)/1.02 Newsreader, Georgia, serif; letter-spacing: -0.03em; margin-bottom: 14px; }
+  .intro p { color: var(--muted); }
+
+  .board { max-width: 920px; border-radius: 18px; background: oklch(0.99 0.003 260); box-shadow: 0 1px 2px oklch(0.26 0.06 260 / 0.06), 0 16px 40px -20px oklch(0.26 0.06 260 / 0.25); }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+  .bar h2 { font: 600 18px/1.2 "Hanken Grotesk", sans-serif; margin-right: auto; }
+  .bar .status { font-size: 14px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 22px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 500; font-size: 13px; color: var(--muted); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+
+  .trigger { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 18px; border-radius: 10px; cursor: pointer;
+             font: 500 15px/1 "Hanken Grotesk", sans-serif; color: var(--paper); background: var(--navy); border: 0; }
+  .trigger svg { width: 14px; height: 14px; transition: transform 0.18s ease-out; }
+  .trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .trigger:focus-visible, .menu button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  /* Native popover: light dismiss and Escape for free. Enter 180ms from 0.95, exit 120ms */
+  .menu {
+    inset: auto; margin: 0; padding: 6px; width: 280px; border: 0; border-radius: 14px; color: var(--navy);
+    background: oklch(0.995 0.002 260);
+    box-shadow: 0 0 0 1px var(--line), 0 2px 4px oklch(0.26 0.06 260 / 0.06), 0 18px 40px -12px oklch(0.26 0.06 260 / 0.3);
+    transform-origin: top right;
+    opacity: 0; transform: scale(0.95) translateY(-4px);
+    transition: opacity 0.12s ease-in, transform 0.12s ease-in, overlay 0.12s allow-discrete, display 0.12s allow-discrete;
+  }
+  .menu:popover-open { opacity: 1; transform: none; transition-duration: 0.18s; transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  @starting-style { .menu:popover-open { opacity: 0; transform: scale(0.95) translateY(-4px); } }
+  .menu button { display: grid; grid-template-columns: 20px 1fr; gap: 2px 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 9px; background: none;
+                 font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .menu button:hover, .menu button:focus-visible { background: oklch(0.26 0.06 260 / 0.06); }
+  .menu svg { width: 18px; height: 18px; margin-top: 2px; grid-row: span 2; color: var(--muted); }
+  .menu b { font-weight: 500; }
+  .menu small { grid-column: 2; font-size: 13px; color: var(--muted); }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+  /* items follow the panel in, 30ms apart */
+  .menu > * { transition: opacity 0.12s ease-in, transform 0.12s ease-in; }
+  .menu:popover-open > * { transition: opacity 0.2s ease-out calc(var(--i) * 30ms + 40ms), transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 30ms + 40ms); }
+  @starting-style { .menu:popover-open > * { opacity: 0; transform: translateY(-6px); } }
+
+  /* Toasts: newest at the front, older ones tuck behind, smaller. Hover to fan them out */
+  .toasts { position: fixed; right: 24px; bottom: 24px; width: 340px; height: 64px; z-index: 20; }
+  .toast {
+    position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px 0 18px; border-radius: 14px;
+    background: var(--navy); color: var(--paper); font-size: 15px;
+    box-shadow: 0 2px 4px oklch(0.2 0.05 260 / 0.1), 0 14px 30px -10px oklch(0.2 0.05 260 / 0.45);
+    transform-origin: 50% 100%;
+    transform: translateY(calc(var(--k) * -14px)) scale(calc(1 - var(--k) * 0.05));
+    opacity: calc(1 - max(0, var(--k) - 2));
+    transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s ease-out;
+  }
+  @starting-style { .toast { transform: translateY(120%) scale(1); opacity: 0; } }
+  .toasts:hover .toast { transform: translateY(calc(var(--k) * -72px)); opacity: 1; }
+  .toast.leaving { transform: translateY(calc(var(--k) * -14px + 16px)) scale(0.96); opacity: 0; transition: transform 0.15s ease-in, opacity 0.15s ease-in; }
+  .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none; }
+  .toast span { flex: 1; }
+  .toast button { font: 500 14px/1 "Hanken Grotesk", sans-serif; color: var(--amber); background: none; border: 0; padding: 10px 6px; cursor: pointer; border-radius: 6px; }
+  .toast button:focus-visible { outline: 2px solid var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu, .menu:popover-open, .menu > *, .menu:popover-open > *, .toast, .toast.leaving { transition-duration: 0.01ms; transition-delay: 0s; }
+  }
+  @media (max-width: 640px) { th:nth-child(3), td:nth-child(3) { display: none; } .toasts { left: 16px; right: 16px; width: auto; } }
+</style>
+</head>
+<body>
+  <div class="intro">
+    <h1>Week 42 rota</h1>
+    <p>Open "Export" and pick something. The menu grows from the button and its items follow it in; each choice drops a toast that stacks on the last. Hover the stack to fan it out.</p>
+  </div>
+
+  <section class="board">
+    <div class="bar">
+      <h2>Harbour Kitchen, front of house</h2>
+      <span class="status">Published Thursday</span>
+      <button class="trigger" popovertarget="export" aria-haspopup="menu" aria-expanded="false">Export
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Role</th><th>Shifts</th><th style="text-align:right">Hours</th></tr></thead>
+      <tbody>
+        <tr><td>Aisha Rahman</td><td>Supervisor</td><td>Mon, Tue, Thu, Sat</td><td class="n">34.5</td></tr>
+        <tr><td>Tom Whitfield</td><td>Bar</td><td>Wed, Fri, Sat, Sun</td><td class="n">31.0</td></tr>
+        <tr><td>Iona McLeod</td><td>Floor</td><td>Mon, Wed, Fri</td><td class="n">24.0</td></tr>
+        <tr><td>Kofi Mensah</td><td>Floor</td><td>Thu, Fri, Sat, Sun</td><td class="n">29.5</td></tr>
+        <tr><td>Ruth Okafor</td><td>Host</td><td>Fri, Sat</td><td class="n">14.0</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="menu" id="export" popover role="menu" aria-label="Export">
+    <button role="menuitem" style="--i:0" data-toast="Rota saved as week-42.pdf"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h7l3 3v11H4z"/><path d="M11 2v3h3"/></svg><b>Download PDF</b><small>For the staff room wall</small></button>
+    <button role="menuitem" style="--i:1" data-toast="Hours exported as week-42.csv"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1.5"/><path d="M2.5 7h13M2.5 11h13M7 3v12"/></svg><b>Download CSV</b><small>Hours for payroll</small></button>
+    <button role="menuitem" style="--i:2" data-toast="Calendar link copied"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="12" rx="1.5"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/></svg><b>Copy calendar link</b><small>Staff add it to their phones</small></button>
+    <hr style="--i:3">
+    <button role="menuitem" style="--i:4" data-toast="Rota sent to 5 people"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5L16 2l-4.5 14-3-6z"/><path d="M8.5 10L16 2"/></svg><b>Email to the team</b><small>Everyone on this rota</small></button>
+  </div>
+
+  <div class="toasts" role="status" aria-live="polite"></div>
+
+<script>
+  // ponytail: the Popover API handles open, close, Escape and click-outside; CSS does every transition. JS only positions, adds arrow keys, and stacks toasts
+  const trigger = document.querySelector('.trigger'), menu = document.querySelector('#export');
+  const items = [...menu.querySelectorAll('button')];
+
+  menu.addEventListener('beforetoggle', e => {
+    if (e.newState !== 'open') return;
+    const r = trigger.getBoundingClientRect();         // open under the trigger, right edges aligned, so transform-origin is the trigger
+    menu.style.top = r.bottom + 8 + 'px';
+    menu.style.right = document.documentElement.clientWidth - r.right + 'px';
+  });
+  menu.addEventListener('toggle', e => {
+    const open = e.newState === 'open';
+    trigger.setAttribute('aria-expanded', open);
+    if (open) items[0].focus();
+  });
+  menu.addEventListener('keydown', e => {
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+    if (e.key === 'Home') items[0].focus();
+    if (e.key === 'End') items.at(-1).focus();
+  });
+  menu.addEventListener('click', e => {
+    const item = e.target.closest('button'); if (!item) return;
+    menu.hidePopover(); trigger.focus();
+    toast(item.dataset.toast);
+  });
+
+  const stack = document.querySelector('.toasts');
+  const restack = () => [...stack.children].filter(t => !t.classList.contains('leaving')).reverse().forEach((t, k) => t.style.setProperty('--k', k));
+  function toast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = '<i class="dot"></i><span></span><button type="button">Dismiss</button>';
+    t.querySelector('span').textContent = text;
+    t.querySelector('button').onclick = () => dismiss(t);
+    stack.append(t); restack();
+    while (stack.querySelectorAll('.toast:not(.leaving)').length > 4) dismiss(stack.querySelector('.toast:not(.leaving)'));
+    const expire = () => stack.matches(':hover') ? setTimeout(expire, 1000) : dismiss(t);   // don't pull a toast away while it's being read
+    setTimeout(expire, 5000);
+  }
+  function dismiss(t) {
+    if (t.classList.contains('leaving')) return;
+    t.classList.add('leaving'); restack();
+    setTimeout(() => t.remove(), 160);                 // exit is 150ms, shorter than the 400ms entrance
+  }
+</script>
+</body>
+</html>

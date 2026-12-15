@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five interactions · Claude UI skills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: oklch(0.96 0.008 250); --ink: oklch(0.2 0.02 260); --red: oklch(0.58 0.19 28); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; padding: 10vh 6vw; }
+  h1 { font: 400 clamp(40px, 6vw, 84px)/1 Newsreader, Georgia, serif; letter-spacing: -0.03em; max-width: 14ch; }
+  .lede { max-width: 52ch; margin: 20px 0 8vh; color: oklch(0.42 0.02 260); }
+  ol { list-style: none; padding: 0; border-top: 1px solid oklch(0 0 0 / 0.1); }
+  li a { display: grid; grid-template-columns: 3ch 1fr 2fr; gap: 24px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid oklch(0 0 0 / 0.1); color: inherit; text-decoration: none; }
+  li a:hover .name { color: var(--red); }
+  li a:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+  .n { font-variant-numeric: tabular-nums; color: oklch(0.55 0.02 260); font-size: 14px; }
+  .name { font: 400 clamp(24px, 2.6vw, 36px)/1.1 Newsreader, Georgia, serif; transition: color 0.15s; }
+  .what { color: oklch(0.42 0.02 260); }
+  footer { margin-top: 8vh; font-size: 14px; color: oklch(0.5 0.02 260); }
+  footer a { color: inherit; }
+  @media (max-width: 720px) { li a { grid-template-columns: 3ch 1fr; } .what { grid-column: 2; } }
+</style>
+</head>
+<body>
+  <h1>Five small moments that feel expensive.</h1>
+  <p class="lede">Working versions of the motion rules in the ui-polish skill: feedback, shared-element transitions, staged entrances. Open one and do what its first line says. Each is a single HTML file with no libraries, so you can read the source or hand it to Claude to adapt.</p>
+  <ol>
+    <li><a href="magnetic-button.html"><span class="n">1</span><span class="name">Magnetic button</span><span class="what">The call to action leans towards your cursor, its label leans further, and it squashes when pressed.</span></a></li>
+    <li><a href="save-confirm.html"><span class="n">2</span><span class="name">Save confirmation</span><span class="what">The button turns into a spinner, then a green "Saved" with a tick that draws itself. The copy icon blurs into a check.</span></a></li>
+    <li><a href="card-expand.html"><span class="n">3</span><span class="name">Card expand</span><span class="what">A project card grows into the full view and shrinks back to its slot, faster than it opened.</span></a></li>
+    <li><a href="preloader.html"><span class="n">4</span><span class="name">Preloader</span><span class="what">A counter runs to 100, a curtain wipes up, and the headline rises word by word.</span></a></li>
+    <li><a href="popover-menu.html"><span class="n">5</span><span class="name">Popover and toasts</span><span class="what">A menu grows from its button with the items following, and each choice stacks a toast.</span></a></li>
+  </ol>
+  <footer>Part of <a href="https://github.com/ChristianCato/claude-ui-skills">Claude UI skills</a> by Christian Cato. MIT licence.</footer>
+</body>
+</html>

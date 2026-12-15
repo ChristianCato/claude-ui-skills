@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hide-on-scroll navigation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Stone (neutral, light), Loch (blue, dark), Gorse (accent, Loch's hue turned 140°) */
+  :root { --stone: oklch(0.95 0.01 100); --loch: oklch(0.27 0.05 235); --gorse: oklch(0.85 0.17 95); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--stone); color: var(--loch); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+
+  /* --s: 0 over the photo, 1 once past it. --y: how far the bar has slid up out of view */
+  .nav {
+    position: fixed; z-index: 10; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; gap: 40px;
+    padding: calc(28px - var(--s, 0) * 12px) 5vw;
+    background: color-mix(in oklch, var(--stone) calc(var(--s, 0) * 100%), transparent);
+    box-shadow: 0 1px 0 oklch(0.27 0.05 235 / calc(var(--s, 0) * 0.08)), 0 12px 32px -12px oklch(0.27 0.05 235 / calc(var(--s, 0) * 0.25));
+    color: color-mix(in oklch, var(--loch) calc(var(--s, 0) * 100%), oklch(0.99 0.005 100));
+    transform: translateY(calc(var(--y, 0) * -100%)); will-change: transform;
+  }
+  .logo { font: 400 26px/1 Newsreader, Georgia, serif; letter-spacing: -0.02em; color: inherit; text-decoration: none; margin-right: auto; }
+  .nav ul { display: flex; gap: 28px; list-style: none; padding: 0; }
+  .nav a { color: inherit; text-decoration: none; }
+  .nav ul a { padding: 10px 0; font-weight: 500; }
+  .nav ul a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .book { padding: 12px 20px; border-radius: 999px; background: var(--gorse); color: var(--loch) !important; font-weight: 600; }
+  .nav a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+  .progress { position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; /* hangs below the bar, so it stays on screen when the bar tucks away */ background: var(--gorse); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+
+  .hero { position: relative; height: 100svh; min-height: 560px; display: grid; align-content: end; padding: 0 5vw 9vh; color: oklch(0.99 0.005 100); overflow: hidden; isolation: isolate; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; z-index: -2; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(oklch(0.2 0.04 235 / 0.75), oklch(0.2 0.04 235 / 0.2) 22%, transparent 40%, oklch(0.2 0.04 235 / 0.6)); }
+  .hero h1 { font: 400 clamp(52px, 8vw, 132px)/0.92 Newsreader, Georgia, serif; letter-spacing: -0.04em; max-width: 12ch; }
+  .hero p { max-width: 44ch; margin-top: 24px; font-size: 19px; }
+
+  main { padding: 14vh 5vw; display: grid; gap: 14vh; }
+  .lede { font: 400 clamp(30px, 3.6vw, 52px)/1.15 Newsreader, Georgia, serif; letter-spacing: -0.02em; max-width: 24ch; }
+  .routes { list-style: none; padding: 0; border-top: 1px solid oklch(0.27 0.05 235 / 0.15); }
+  .routes li { display: grid; grid-template-columns: 2fr 1fr 1fr 3fr; gap: 24px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid oklch(0.27 0.05 235 / 0.15); }
+  .routes h2 { font: 400 clamp(24px, 2.4vw, 34px)/1.1 Newsreader, Georgia, serif; }
+  .routes span { font-variant-numeric: tabular-nums; color: oklch(0.45 0.04 235); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: start; }
+  .split img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+  .split h2 { font: 400 clamp(32px, 4vw, 60px)/1.02 Newsreader, Georgia, serif; letter-spacing: -0.03em; margin-bottom: 24px; }
+  .split p + p { margin-top: 16px; }
+  footer { padding: 8vh 5vw; background: var(--loch); color: var(--stone); display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 15px; }
+  @media (max-width: 760px) {
+    .nav ul { display: none; }
+    .routes li { grid-template-columns: 1fr 1fr; } .routes li p { grid-column: 1 / -1; }
+    .split { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#">Corrie &amp; Crag</a>
+    <nav aria-label="Main"><ul><li><a href="#routes">Routes</a></li><li><a href="#">Bothies</a></li><li><a href="#">Guides</a></li><li><a href="#">Journal</a></li></ul></nav>
+    <a class="book" href="#">Book a week</a>
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+
+  <section class="hero">
+    <img src="https://picsum.photos/id/1018/2000/1300" alt="Grass ridges falling away to a valley under low cloud">
+    <h1>Walk Skye with someone who knows it.</h1>
+    <p>Scroll down. The bar turns solid once you pass this photo, tucks away while you read, and slides back the moment you scroll up.</p>
+  </section>
+
+  <main>
+    <p class="lede">Six-day guided walks on the Isle of Skye, eight people at most, with the bags carried between inns for you.</p>
+
+    <ol class="routes" id="routes">
+      <li><h2>Trotternish Ridge</h2><span>36 km</span><span>2 days</span><p>Flodigarry to Portree along the spine of the north end, over the Quiraing and the Storr.</p></li>
+      <li><h2>Coast to Elgol</h2><span>22 km</span><span>1 day</span><p>Sligachan to Camasunary, then round the coast path to Elgol for the boat across Loch Scavaig.</p></li>
+      <li><h2>Glen Brittle</h2><span>14 km</span><span>1 day</span><p>Into Coire Lagan under the Cuillin, back down to the campsite café by four.</p></li>
+      <li><h2>Waternish Point</h2><span>17 km</span><span>1 day</span><p>Quiet moorland out to the lighthouse, with the best chance of seeing sea eagles.</p></li>
+      <li><h2>Rest day, Portree</h2><span>0 km</span><span>1 day</span><p>Distillery at Carbost, or nothing at all. Both count.</p></li>
+    </ol>
+
+    <section class="split">
+      <img src="https://picsum.photos/id/1044/900/1125" alt="A walker on the rocks beside a river in a misty glen" loading="lazy">
+      <div>
+        <h2>Weather is part of the walk.</h2>
+        <p>Skye gets rain on roughly two days in three. Every route has a lower-level alternative, and your guide decides on the morning, not the night before.</p>
+        <p>We send a kit list four weeks out and lend waterproof trousers, gaiters and poles if you'd rather not buy them for one trip.</p>
+        <p>Weeks run from May to the end of September, Saturday to Friday. Most guests take the train to Kyle of Lochalsh and we collect from the station.</p>
+      </div>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Who walks with you.</h2>
+        <p>Morag and Ewan Lamont have led walks here since 2011. Both hold the Mountain Leader award and both grew up in Broadford.</p>
+        <p>Groups are capped at eight, so the pace suits the slowest person and nobody waits at the top for long.</p>
+      </div>
+      <img src="https://picsum.photos/id/1036/900/1125" alt="Snow on a mountain pass with tents pitched by a stone wall" loading="lazy">
+    </section>
+  </main>
+
+  <footer><span>© 2026 Corrie &amp; Crag, Broadford, Isle of Skye</span><span>walks@corrieandcrag.co.uk · 01471 822 410</span></footer>
+
+<script>
+  // ponytail: scroll maths with easing and a small spring, no library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.querySelector('.nav'), bar = nav.querySelector('.progress'), hero = document.querySelector('.hero');
+  let lastY = scrollY, hidden = 0;          // hidden is the target: 1 tucked away, 0 showing
+  let s = 0, y = 0, vy = 0, p = 0;          // what's on screen
+  addEventListener('scroll', () => {
+    const dy = scrollY - lastY;
+    if (Math.abs(dy) < 4) return;           // ignore trackpad jitter
+    const pastHero = scrollY > hero.offsetHeight - nav.offsetHeight;
+    hidden = pastHero && dy > 0 ? 1 : 0;
+    lastY = scrollY;
+  }, { passive: true });
+  function tick() {
+    const solid = scrollY > hero.offsetHeight - nav.offsetHeight ? 1 : 0;
+    const want = nav.matches(':focus-within') ? 0 : hidden;   // keyboard users never lose the bar
+    const prog = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    if (still) { s = solid; y = want; p = prog; }
+    else {
+      s += (solid - s) * 0.12;                              // colour change eases in
+      vy = (vy + (want - y) * 0.09) * 0.78; y += vy;        // slide is a spring, so it settles with a little give
+      p += (prog - p) * 0.2;                                // the bar trails the scrollbar slightly
+    }
+    nav.style.setProperty('--s', s.toFixed(4));
+    nav.style.setProperty('--y', Math.max(-0.05, y).toFixed(4));
+    bar.style.setProperty('--p', p.toFixed(4));
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

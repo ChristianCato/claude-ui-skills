@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign overview · Northline Apprenticeships</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Three colours: a blue-tinted neutral, a dark navy for type, and copper (navy turned ~150°) for "this period" only.
+     Green and red are reserved for good and bad, always paired with an arrow. */
+  :root {
+    --bg: oklch(0.975 0.006 250); --surface: oklch(1 0 0); --ink: oklch(0.24 0.04 258);
+    --muted: oklch(0.52 0.02 258); --faint: oklch(0.24 0.04 258 / 0.08); --grey: oklch(0.8 0.01 258);
+    --accent: oklch(0.66 0.15 45); --good: oklch(0.55 0.13 155); --bad: oklch(0.56 0.18 28);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 "Hanken Grotesk", system-ui, sans-serif; padding: 32px clamp(16px, 4vw, 48px) 64px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 28px; }
+  header .client { font-size: 13px; color: var(--muted); }
+  header h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .chip { padding: 7px 12px; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--faint); }
+  .chip b { font-weight: 600; }
+  .updated { color: var(--muted); margin-left: 6px; }
+
+  /* The answer first */
+  .answer { background: var(--ink); color: oklch(0.96 0.01 250); border-radius: 20px; padding: 28px 32px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; margin-bottom: 20px; }
+  .answer .verdict { font-size: 13px; font-weight: 600; color: oklch(0.85 0.12 155); display: flex; gap: 8px; align-items: center; }
+  .answer .verdict i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .answer h2 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; margin-top: 8px; }
+  .answer h2 strong { font-weight: 700; color: oklch(0.82 0.1 50); }
+  .bullet { position: relative; height: 14px; border-radius: 999px; background: oklch(1 0 0 / 0.12); }
+  .bullet .done { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: oklch(0.82 0.1 50); width: 0; transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .bullet .proj { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: oklch(0.82 0.1 50 / 0.3); width: 0; transition: width 1.1s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .bullet .target { position: absolute; top: -6px; bottom: -6px; width: 2px; background: oklch(0.96 0.01 250); }
+  .bullet-labels { display: flex; justify-content: space-between; font-size: 12px; color: oklch(0.8 0.02 250); margin-top: 10px; }
+
+  /* KPI tiles: the first one is twice the size, because it matters most */
+  .tiles { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .tile { background: var(--surface); border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 2px oklch(0.24 0.04 258 / 0.05), 0 4px 16px -8px oklch(0.24 0.04 258 / 0.12); display: grid; align-content: start; gap: 6px; }
+  .tile .label { font-size: 13px; color: var(--muted); }
+  .tile .value { font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+  .tile.main .value { font-size: 48px; }
+  .delta { font-size: 13px; font-weight: 600; }
+  .delta.good { color: var(--good); } .delta.bad { color: var(--bad); }
+  .delta span { font-weight: 400; color: var(--muted); }
+  .tile.main { grid-template-columns: 1fr auto; align-items: end; }
+  .tile.main .spark { grid-row: 1 / span 3; grid-column: 2; }
+
+  .grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--surface); border-radius: 16px; padding: 22px 24px; box-shadow: 0 1px 2px oklch(0.24 0.04 258 / 0.05), 0 4px 16px -8px oklch(0.24 0.04 258 / 0.12); position: relative; }
+  .card h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+  .card .sub { font-size: 13px; color: var(--muted); margin: 2px 0 16px; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+  svg text { font: 500 11px "Hanken Grotesk", sans-serif; fill: var(--muted); }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: oklch(0.97 0.01 250); font-size: 12px; padding: 8px 10px; border-radius: 8px; opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s; white-space: nowrap; }
+  .tip.on { opacity: 1; transform: none; }
+  .tip b { font-weight: 600; }
+
+  .bars { display: grid; gap: 12px; }
+  .bar { display: grid; grid-template-columns: 110px 1fr 56px; gap: 12px; align-items: center; font-size: 14px; }
+  .bar .track { height: 22px; border-radius: 6px; background: var(--faint); overflow: hidden; }
+  .bar .fill { height: 100%; width: 0; border-radius: 6px; background: var(--grey); transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .bar.best .fill { background: var(--accent); }
+  .bar .v { text-align: right; font-weight: 600; }
+
+  .funnel { display: grid; gap: 10px; }
+  .step { display: grid; grid-template-columns: 120px 1fr 72px; gap: 12px; align-items: center; font-size: 14px; }
+  .step .track { height: 30px; }
+  .step .fill { height: 100%; width: 0; border-radius: 6px; background: oklch(0.24 0.04 258 / 0.85); transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .funnel .rate { padding-left: 132px; font-size: 12px; color: var(--muted); margin: -6px 0 -2px; }
+  .step .v { text-align: right; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 0 12px 10px; }
+  td { padding: 12px; border-top: 1px solid var(--faint); }
+  th.n, td.n { text-align: right; }
+  tr:hover td { background: oklch(0.24 0.04 258 / 0.03); }
+  .table-wrap { overflow-x: auto; }
+
+  @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tile.main { grid-column: 1 / -1; } .grid { grid-template-columns: 1fr; } .answer { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="client">Northline Apprenticeships · Paid recruitment</div>
+      <h1>Campaign overview</h1>
+    </div>
+    <div class="filters">
+      <span class="chip"><b>1–21 November</b></span>
+      <span class="chip">vs 1–21 October</span>
+      <span class="chip">All channels</span>
+      <span class="updated">Updated 09:14</span>
+    </div>
+  </header>
+
+  <section class="answer" aria-label="Summary">
+    <div>
+      <div class="verdict" id="verdict"><i></i></div>
+      <h2 id="headline"></h2>
+    </div>
+    <div>
+      <div class="bullet" role="img" id="bullet-label"><div class="proj" id="proj"></div><div class="done" id="done"></div><div class="target" id="target"></div></div>
+      <div class="bullet-labels"><span id="bl-done"></span><span id="bl-target"></span></div>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Key numbers">
+    <div class="tile main">
+      <div class="label">Applications so far</div>
+      <div class="value num" data-count="apps"></div>
+      <div class="delta" id="d-apps"></div>
+      <svg class="spark" width="180" height="64" viewBox="0 0 180 64" aria-hidden="true"><path id="spark" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle id="spark-dot" r="4" fill="var(--accent)"/></svg>
+    </div>
+    <div class="tile"><div class="label">Cost per applicant</div><div class="value num" data-count="cpa"></div><div class="delta" id="d-cpa"></div></div>
+    <div class="tile"><div class="label">Spend</div><div class="value num" data-count="spend"></div><div class="delta" id="d-spend"></div></div>
+    <div class="tile"><div class="label">Apply completion</div><div class="value num" data-count="completion"></div><div class="delta" id="d-completion"></div></div>
+    <div class="tile"><div class="label">Hires</div><div class="value num" data-count="hires"></div><div class="delta" id="d-hires"></div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3 id="trend-title"></h3>
+      <p class="sub">Applications per day, 1–21 November against the same days in October</p>
+      <div class="legend"><span><i style="background:var(--accent)"></i>November</span><span><i style="background:var(--grey)"></i>October</span></div>
+      <svg id="trend" viewBox="0 0 760 260" width="100%" role="img" aria-label="Daily applications line chart"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="card">
+      <h3 id="channel-title"></h3>
+      <p class="sub">Cost per applicant by channel, lowest first</p>
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3>Most people who start an application finish it</h3>
+      <p class="sub">From ad impression to hire, 1–21 November</p>
+      <div class="funnel" id="funnel"></div>
+    </div>
+    <div class="card">
+      <h3>By channel</h3>
+      <p class="sub">Exact figures for 1–21 November</p>
+      <div class="table-wrap"><table class="num"><thead><tr><th>Channel</th><th class="n">Spend</th><th class="n">Applicants</th><th class="n">Per applicant</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+
+<script>
+  // ponytail: hand-rolled SVG charts and a count-up, no charting library. Every figure is derived from the same data,
+  // so the tiles, charts and table always agree.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DAYS = 21, MONTH_DAYS = 30, TARGET = 1800, HIRES = 46, HIRES_PREV = 38;
+  const wobble = i => Math.sin(i * 1.7) * 4 + Math.sin(i * 0.6) * 5;           // deterministic "noise"
+  const nov = Array.from({ length: DAYS }, (_, i) => Math.round(48 + i * 1.1 + wobble(i) + (i >= 11 ? 9 : 0)));
+  const oct = Array.from({ length: DAYS }, (_, i) => Math.round(46 + i * 0.4 + wobble(i + 5) * 0.8));
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  const apps = sum(nov), appsPrev = sum(oct);
+  const channels = [                                                             // share of applicants, cost per applicant
+    ['TikTok', 0.15, 9.8], ['Indeed', 0.34, 11.4], ['Google Search', 0.27, 13.9], ['Meta', 0.18, 16.8], ['LinkedIn', 0.06, 31.5],
+  ].map(([name, share, cpa]) => ({ name, n: Math.round(apps * share), cpa }));
+  channels[1].n += apps - sum(channels.map(c => c.n));                          // rounding goes to the biggest channel, so rows add up
+  channels.forEach(c => c.spend = c.n * c.cpa);
+  const spend = sum(channels.map(c => c.spend)), cpa = spend / apps;
+  const cpaPrev = cpa * 1.14, spendPrev = cpaPrev * appsPrev;                    // October was ~14% dearer per applicant
+  const starts = Math.round(apps / 0.71), startsPrev = Math.round(appsPrev / 0.66);
+  const completion = apps / starts * 100, completionPrev = appsPrev / startsPrev * 100;
+  const clicks = Math.round(starts / 0.118), impressions = Math.round(clicks / 0.043);
+  const projected = Math.round(apps / DAYS * MONTH_DAYS);
+
+  const gbp = (v, d = 0) => '£' + v.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const k = v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'm' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : v.toLocaleString('en-GB');
+  const pct = (a, b) => (a / b - 1) * 100;
+  function delta(el, change, unit, goodWhenUp, suffix = 'vs October') {
+    const up = change >= 0, good = up === goodWhenUp;
+    el.className = 'delta ' + (goodWhenUp === null ? '' : good ? 'good' : 'bad');   // null = neither good nor bad
+    el.innerHTML = `${up ? '▲' : '▼'} ${Math.abs(change).toFixed(unit === 'pt' ? 1 : 0)}${unit === 'pt' ? ' pts' : unit} <span>${suffix}</span>`;
+  }
+
+  // Headline answer, and the verdict comes from the data
+  const onTrack = projected >= TARGET, verdict = document.getElementById('verdict');
+  verdict.insertAdjacentText('beforeend', onTrack ? 'On track' : 'Behind target');
+  if (!onTrack) verdict.style.color = 'oklch(0.8 0.13 40)';
+  document.getElementById('headline').innerHTML = `${apps.toLocaleString('en-GB')} applications in 21 days puts November on course for <strong>${projected.toLocaleString('en-GB')}</strong>, against a target of ${TARGET.toLocaleString('en-GB')}.`;
+  document.getElementById('bl-done').textContent = `${apps.toLocaleString('en-GB')} so far · ${projected.toLocaleString('en-GB')} projected`;
+  document.getElementById('bl-target').textContent = `Target ${TARGET.toLocaleString('en-GB')}`;
+  document.getElementById('bullet-label').setAttribute('aria-label', `${apps} of ${TARGET} so far, ${projected} projected`);
+  const scale = Math.max(projected, TARGET) * 1.08;
+  document.getElementById('target').style.left = (TARGET / scale * 100) + '%';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.getElementById('done').style.width = (apps / scale * 100) + '%';
+    document.getElementById('proj').style.width = (projected / scale * 100) + '%';
+  }));
+
+  // Tiles: count up once on first load
+  const targets = {
+    apps: [apps, v => Math.round(v).toLocaleString('en-GB')],
+    cpa: [cpa, v => gbp(v, 2)],
+    spend: [spend, v => '£' + k(Math.round(v))],
+    completion: [completion, v => v.toFixed(0) + '%'],
+    hires: [HIRES, v => Math.round(v).toString()],
+  };
+  const start = performance.now();
+  (function count(now) {
+    const t = still ? 1 : Math.min(1, (now - start) / 750), e = 1 - Math.pow(1 - t, 3);
+    for (const el of document.querySelectorAll('[data-count]')) { const [v, f] = targets[el.dataset.count]; el.textContent = f(v * e); }
+    if (t < 1) requestAnimationFrame(count);
+  })(start);
+  delta(document.getElementById('d-apps'), pct(apps, appsPrev), '%', true);
+  delta(document.getElementById('d-cpa'), pct(cpa, cpaPrev), '%', false);
+  delta(document.getElementById('d-spend'), pct(spend, spendPrev), '%', null);
+  delta(document.getElementById('d-completion'), completion - completionPrev, 'pt', true);
+  delta(document.getElementById('d-hires'), pct(HIRES, HIRES_PREV), '%', true);
+
+  // Sparkline
+  (() => {
+    const max = Math.max(...nov), min = Math.min(...nov), x = i => 4 + i * (172 / (DAYS - 1)), y = v => 58 - (v - min) / (max - min) * 50;
+    document.getElementById('spark').setAttribute('d', nov.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(''));
+    const dot = document.getElementById('spark-dot'); dot.setAttribute('cx', x(DAYS - 1)); dot.setAttribute('cy', y(nov[DAYS - 1]));
+  })();
+
+  // Trend chart, with the finding as the title
+  const refresh = 11;
+  const before = sum(nov.slice(0, refresh)) / refresh, after = sum(nov.slice(refresh)) / (DAYS - refresh);
+  document.getElementById('trend-title').textContent = `Daily applications rose ${Math.round(pct(after, before))}% after the ad refresh on 12 November`;
+  (() => {
+    const svg = document.getElementById('trend'), W = 760, H = 260, L = 36, R = 12, T = 16, B = 28;
+    const max = Math.ceil(Math.max(...nov, ...oct) / 20) * 20;
+    const x = i => L + i * ((W - L - R) / (DAYS - 1)), y = v => T + (1 - v / max) * (H - T - B);
+    const line = a => a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    let g = '';
+    for (let v = 0; v <= max; v += max / 4) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--faint)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (const i of [0, 6, 13, 20]) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${i + 1} Nov</text>`;
+    g += `<line x1="${x(refresh)}" x2="${x(refresh)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-dasharray="3 4" opacity="0.35"/>
+          <text x="${x(refresh) + 6}" y="${H - B - 8}" style="fill:var(--ink)">Ad refresh, 12 Nov</text>
+          <path d="${line(nov)}L${x(DAYS - 1)},${y(0)}L${x(0)},${y(0)}Z" fill="var(--accent)" opacity="0.08"/>
+          <path d="${line(oct)}" fill="none" stroke="var(--grey)" stroke-width="2" stroke-linejoin="round"/>
+          <path id="nov-line" d="${line(nov)}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <line id="cross" y1="${T}" y2="${H - B}" stroke="var(--ink)" opacity="0"/>
+          <circle id="cross-a" r="5" fill="var(--accent)" stroke="#fff" stroke-width="2" opacity="0"/>
+          <circle id="cross-b" r="4" fill="var(--grey)" stroke="#fff" stroke-width="2" opacity="0"/>`;
+    svg.innerHTML = g;
+    const path = document.getElementById('nov-line'), len = path.getTotalLength();
+    if (!still) {
+      path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+      requestAnimationFrame(() => { path.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s'; path.style.strokeDashoffset = 0; });
+    }
+    // Crosshair and tooltip: exact values on hover
+    const tip = document.getElementById('tip'), cross = document.getElementById('cross'), ca = document.getElementById('cross-a'), cb = document.getElementById('cross-b');
+    svg.addEventListener('pointermove', e => {
+      const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W;
+      const i = Math.max(0, Math.min(DAYS - 1, Math.round((sx - L) / ((W - L - R) / (DAYS - 1)))));
+      for (const el of [cross, ca, cb]) el.setAttribute('opacity', el === cross ? 0.25 : 1);
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i));
+      ca.setAttribute('cx', x(i)); ca.setAttribute('cy', y(nov[i])); cb.setAttribute('cx', x(i)); cb.setAttribute('cy', y(oct[i]));
+      tip.innerHTML = `<b>${i + 1} November</b><br>${nov[i]} applications · October ${oct[i]}`;
+      const card = svg.parentElement.getBoundingClientRect();
+      tip.style.left = (r.left - card.left + x(i) / W * r.width + 12) + 'px';
+      tip.style.top = (r.top - card.top + y(nov[i]) / H * r.height - 48) + 'px';
+      tip.classList.add('on');
+    });
+    svg.addEventListener('pointerleave', () => { tip.classList.remove('on'); for (const el of [cross, ca, cb]) el.setAttribute('opacity', 0); });
+  })();
+
+  // Channel bars: grey for context, the accent only on the best one
+  const sorted = [...channels].sort((a, b) => a.cpa - b.cpa), worst = sorted.at(-1).cpa;
+  document.getElementById('channel-title').textContent = `${sorted[0].name} is the cheapest channel at ${gbp(sorted[0].cpa, 2)} per applicant`;
+  document.getElementById('bars').innerHTML = sorted.map((c, i) =>
+    `<div class="bar${i === 0 ? ' best' : ''}"><span>${c.name}</span><div class="track"><div class="fill" data-w="${c.cpa / worst * 100}"></div></div><span class="v num">${gbp(c.cpa, 2)}</span></div>`).join('');
+
+  // Funnel with the conversion between each step
+  const steps = [['Impressions', impressions], ['Clicks', clicks], ['Apply starts', starts], ['Applications', apps], ['Hires', HIRES]];
+  document.getElementById('funnel').innerHTML = steps.map(([name, v], i) => {
+    const w = Math.max(1.5, Math.sqrt(v / impressions) * 100);                  // square-root scale so later steps stay visible
+    const rate = i ? `<div class="rate">${(v / steps[i - 1][1] * 100).toFixed(1)}% of ${steps[i - 1][0].toLowerCase()}</div>` : '';
+    return `${rate}<div class="step"><span>${name}</span><div class="track"><div class="fill" data-w="${w}"></div></div><span class="v num">${k(v)}</span></div>`;
+  }).join('');
+
+  // Table: exact values, right-aligned
+  document.getElementById('rows').innerHTML = sorted.map(c =>
+    `<tr><td>${c.name}</td><td class="n">${gbp(Math.round(c.spend))}</td><td class="n">${c.n.toLocaleString('en-GB')}</td><td class="n">${gbp(c.cpa, 2)}</td></tr>`).join('') +
+    `<tr><td><b>Total</b></td><td class="n"><b>${gbp(Math.round(spend))}</b></td><td class="n"><b>${apps.toLocaleString('en-GB')}</b></td><td class="n"><b>${gbp(cpa, 2)}</b></td></tr>`;
+
+  // Bars and funnel grow in once, staggered
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    document.querySelectorAll('.fill[data-w]').forEach((el, i) => { el.style.transitionDelay = (still ? 0 : 0.3 + i * 0.05) + 's'; el.style.width = el.dataset.w + '%'; })));
+</script>
+</body>
+</html>

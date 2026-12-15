@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moving-indicator navigation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  /* Chalk (neutral, light), Moss (green, dark), Coral (accent, Moss's hue turned 130°) */
+  :root { --chalk: oklch(0.95 0.012 110); --moss: oklch(0.3 0.06 140); --coral: oklch(0.68 0.17 30); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--chalk); color: var(--moss); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; min-height: 100svh; }
+
+  header { display: flex; align-items: center; gap: 32px; padding: 28px 5vw; }
+  .logo { font: 800 30px/1 "Hanken Grotesk", sans-serif; letter-spacing: -0.06em; color: inherit; text-decoration: none; margin-right: auto; }
+  .visit { padding: 13px 22px; border-radius: 999px; background: var(--coral); color: oklch(0.2 0.04 30); font-weight: 600; text-decoration: none; }
+  .visit:focus-visible { outline: 2px solid var(--moss); outline-offset: 4px; }
+
+  /* Two copies of the links: the real ones in Moss, and a Chalk-on-Moss copy clipped to the pill's shape.
+     Moving the clip moves the pill, and the text inside it changes colour exactly where the pill covers it */
+  .tabs { position: relative; padding: 6px; border-radius: 999px; background: oklch(0.3 0.06 140 / 0.07); }
+  .tabs ul { display: flex; list-style: none; padding: 0; }
+  .tabs a, .tabs .copy span { display: block; padding: 11px 20px; font-weight: 500; font-size: 17px; line-height: 1.2; color: inherit; text-decoration: none; white-space: nowrap; }
+  .tabs a:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 999px; }
+  .copy {
+    position: absolute; inset: 6px; display: flex; pointer-events: none; background: var(--moss); color: var(--chalk);
+    clip-path: inset(var(--t, 0px) calc(100% - var(--x, 0px) - var(--w, 0px)) var(--t, 0px) var(--x, 0px) round 999px);
+  }
+
+  .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 5vw; padding: 8vh 5vw 10vh; align-items: end; }
+  .hero h1 { font: 800 clamp(52px, 7.6vw, 124px)/0.9 "Hanken Grotesk", sans-serif; letter-spacing: -0.06em; max-width: 9ch; }
+  .hero p { max-width: 40ch; margin-top: 28px; color: oklch(0.42 0.05 140); }
+  .hero img { width: 100%; height: 66svh; object-fit: cover; border-radius: 6px; }
+  .now { font-size: 15px; margin-top: 18px; color: oklch(0.42 0.05 140); }
+  .now b { font-weight: 600; color: var(--moss); }
+  @media (max-width: 860px) {
+    header { flex-wrap: wrap; } .tabs { order: 3; width: 100%; }
+    .tabs a, .tabs .copy span { padding: 10px 8px; font-size: 14px; }
+    .hero { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="#">loam</a>
+    <nav class="tabs" aria-label="Main">
+      <ul>
+        <li><a href="#" aria-current="page">Gardens</a></li>
+        <li><a href="#">Process</a></li>
+        <li><a href="#">Planting</a></li>
+        <li><a href="#">Journal</a></li>
+        <li><a href="#">Studio</a></li>
+      </ul>
+    </nav>
+    <a class="visit" href="#">Book a site visit</a>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Small gardens, planted to last.</h1>
+      <p>Move your cursor along the menu. The pill slides and stretches to each link on a spring, then settles back on the page you're on. Click a link to make it the current page, or Tab through with the keyboard.</p>
+      <p class="now">You're on <b>Gardens</b></p>
+    </div>
+    <img src="https://picsum.photos/id/106/1200/1400" alt="Red valerian flowering against a pale blue sky">
+  </section>
+
+<script>
+  // ponytail: one spring per edge of the pill instead of an animation library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.querySelector('.tabs'), list = nav.querySelector('ul'), links = [...list.querySelectorAll('a')];
+  const copy = document.createElement('div');
+  copy.className = 'copy'; copy.setAttribute('aria-hidden', 'true');
+  copy.innerHTML = links.map(a => `<span>${a.textContent}</span>`).join('');
+  nav.append(copy);
+
+  let active = links.findIndex(a => a.getAttribute('aria-current')), over = -1;
+  // left and right edges get different stiffness, so the pill stretches towards a link and catches up behind it
+  const L = { x: 0, v: 0 }, R = { x: 0, v: 0 };
+  let squash = 0;
+  function edges(i) { const a = links[i]; return [a.offsetLeft, a.offsetLeft + a.offsetWidth]; }
+  [L.x, R.x] = edges(active);
+
+  links.forEach((a, i) => {
+    a.addEventListener('pointerenter', () => over = i);
+    a.addEventListener('focus', () => over = i);
+    a.addEventListener('blur', () => over = -1);
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      links[active].removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); active = i;
+      document.querySelector('.now b').textContent = a.textContent;
+    });
+  });
+  list.addEventListener('pointerleave', () => over = -1);
+
+  function tick() {
+    const [l, r] = edges(over < 0 ? active : over);
+    const goingRight = l > L.x;
+    if (still) { L.x = l; R.x = r; L.v = R.v = 0; }
+    else {
+      const lead = 0.1, trail = 0.06;              // the leading edge is stiffer than the trailing one
+      L.v = (L.v + (l - L.x) * (goingRight ? trail : lead)) * 0.7; L.x += L.v;
+      R.v = (R.v + (r - R.x) * (goingRight ? lead : trail)) * 0.7; R.x += R.v;
+    }
+    squash += (Math.min(5, Math.abs(L.v + R.v) * 0.12) - squash) * 0.3;   // thins a little while it travels
+    copy.style.setProperty('--x', (L.x - 6).toFixed(2) + 'px');
+    copy.style.setProperty('--w', Math.max(12, R.x - L.x).toFixed(2) + 'px');
+    copy.style.setProperty('--t', squash.toFixed(2) + 'px');
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

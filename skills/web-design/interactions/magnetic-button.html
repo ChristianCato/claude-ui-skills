@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnetic button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Bone, Oxblood, and Teal (oxblood's hue 20 turned 150° round the wheel) */
+  :root { --bone: oklch(0.95 0.012 80); --oxblood: oklch(0.3 0.09 20); --teal: oklch(0.74 0.12 170); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bone); color: var(--oxblood); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; overflow-x: hidden; }
+
+  .hero { min-height: 100svh; display: grid; grid-template-columns: 1.1fr 0.9fr; }
+  .copy { padding: 8vh 6vw 10vh; display: grid; align-content: space-between; gap: 6vh; }
+  .brand { font-weight: 700; letter-spacing: 0.02em; }
+  h1 { font: 400 clamp(56px, 8vw, 140px)/0.88 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
+  .lede { max-width: 40ch; color: oklch(0.42 0.06 20); margin-top: 24px; }
+  .hint { font-size: 14px; color: oklch(0.48 0.05 20); }
+  .photo { background: url("https://picsum.photos/id/1053/1200/1600") center / cover; min-height: 50svh; }
+
+  /* The field is invisible: it only exists to give the cursor somewhere to be caught */
+  .field { display: inline-grid; place-items: center; padding: 70px; margin: -70px; }
+  .cta {
+    position: relative; display: inline-flex; align-items: center; gap: 0.5em;
+    padding: 0.55em 1.25em; border: 0; border-radius: 999px; cursor: pointer;
+    font: 700 clamp(26px, 2.6vw, 40px)/1 "Hanken Grotesk", sans-serif; letter-spacing: -0.02em;
+    background: var(--oxblood); color: var(--bone);
+    transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--sx, 1), var(--sy, 1));
+    box-shadow: calc(var(--x, 0px) * -0.3) calc(18px - var(--y, 0px) * 0.3) 40px -18px oklch(0.3 0.09 20 / 0.55);
+    transition: background-color 0.25s ease-out;
+    will-change: transform;
+  }
+  .cta:hover { background: oklch(0.36 0.1 20); }
+  .cta:focus-visible { outline: 3px solid var(--teal); outline-offset: 6px; }
+  .label { display: inline-flex; align-items: center; gap: 0.45em; transform: translate(var(--lx, 0px), var(--ly, 0px)); }
+  .label svg { width: 0.8em; height: 0.8em; color: var(--teal); }
+
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } .photo { order: -1; } }
+</style>
+</head>
+<body>
+  <main class="hero">
+    <div class="copy">
+      <div class="brand">Pellow Lido</div>
+      <div>
+        <h1>Cold water,<br>warm sauna.</h1>
+        <p class="lede">A tidal pool on the Cornish coast, heated in the shallow end and not at all in the deep. Open every morning from six.</p>
+      </div>
+      <div>
+        <div class="field">
+          <button class="cta" type="button"><span class="label">Book a swim
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>
+        </div>
+        <p class="hint" style="margin-top:28px;max-width:44ch">Bring your cursor near the button: it leans towards you, the label leans further. Press it to feel it squash.</p>
+      </div>
+    </div>
+    <div class="photo" role="img" aria-label="Green sea breaking over rocks"></div>
+  </main>
+
+<script>
+  // ponytail: three small springs (button, label, squash) on one rAF loop instead of a motion library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const cta = document.querySelector('.cta');
+  const RADIUS = 220;                                     // how far out the pull starts, in px
+  const spring = (k, d) => ({ x: 0, v: 0, t: 0, k, d });
+  const s = { bx: spring(0.14, 0.72), by: spring(0.14, 0.72),   // button: quick
+              lx: spring(0.08, 0.78), ly: spring(0.08, 0.78),   // label: lazier, so it follows through
+              sq: spring(0.22, 0.62) };                         // squash: bouncy release
+
+  addEventListener('pointermove', e => {
+    if (still || !fine) return;
+    const r = cta.getBoundingClientRect();
+    // measure from the button's resting centre, not where it has been pulled to
+    const cx = r.left + r.width / 2 - s.bx.x, cy = r.top + r.height / 2 - s.by.x;
+    const dx = e.clientX - cx, dy = e.clientY - cy, dist = Math.hypot(dx, dy);
+    const pull = Math.max(0, 1 - dist / (RADIUS + r.width / 2));
+    const f = pull * pull * (3 - 2 * pull);               // smoothstep, so it eases in at the edge
+    s.bx.t = dx * 0.32 * f; s.by.t = dy * 0.4 * f;
+    s.lx.t = dx * 0.16 * f; s.ly.t = dy * 0.2 * f;        // extra on top of the button's move
+  });
+  document.addEventListener('pointerleave', () => { s.bx.t = s.by.t = s.lx.t = s.ly.t = 0; });
+
+  const press = on => { s.sq.t = on ? 1 : 0; };
+  cta.addEventListener('pointerdown', () => press(true));
+  addEventListener('pointerup', () => press(false));
+  cta.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(true); });
+  cta.addEventListener('keyup', () => press(false));
+  cta.addEventListener('blur', () => press(false));
+
+  function tick() {
+    for (const p of Object.values(s)) {
+      if (still) { p.x = p.t; continue; }
+      p.v = (p.v + (p.t - p.x) * p.k) * p.d; p.x += p.v;
+    }
+    const q = s.sq.x;                                     // 0 rest, 1 fully pressed
+    cta.style.setProperty('--x', s.bx.x.toFixed(2) + 'px');
+    cta.style.setProperty('--y', s.by.x.toFixed(2) + 'px');
+    cta.style.setProperty('--lx', s.lx.x.toFixed(2) + 'px');
+    cta.style.setProperty('--ly', s.ly.x.toFixed(2) + 'px');
+    cta.style.setProperty('--sx', (1 + q * 0.05).toFixed(4));   // wider...
+    cta.style.setProperty('--sy', (1 - q * 0.1).toFixed(4));    // ...and flatter, like a pressed cushion
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

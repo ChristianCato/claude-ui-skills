@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stacking-cards section</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Cream and Claret (hue 15); Sage is claret turned 150° and only marks the course that's nearly full */
+  :root { --cream: oklch(0.95 0.02 80); --claret: oklch(0.3 0.09 15); --sage: oklch(0.78 0.11 165); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--cream); color: var(--claret); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  .intro { min-height: 80svh; padding: 10vh 6vw 8vh; display: grid; align-content: end; gap: 20px; }
+  .intro h1 { font: 400 clamp(44px, 7vw, 108px)/0.96 Newsreader, Georgia, serif; letter-spacing: -0.03em; max-width: 12ch; }
+  .intro p { max-width: 46ch; opacity: 0.75; }
+
+  .stack { padding: 0 4vw 20vh; }
+  /* Each card sticks a little lower than the one before, so the edges of earlier cards stay visible */
+  .card {
+    position: sticky; top: calc(8vh + var(--i) * 22px); height: 78svh; margin-bottom: 14vh;
+    display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; overflow: hidden;
+    transform-origin: 50% 0; transform: scale(var(--s, 1)); will-change: transform;
+    box-shadow: 0 -1px 0 oklch(1 0 0 / 0.08), 0 30px 60px -30px oklch(0.2 0.05 15 / 0.45);
+  }
+  .card:last-child { margin-bottom: 0; }
+  .card::after { content: ""; position: absolute; inset: 0; background: oklch(0.12 0.03 15); opacity: var(--dim, 0); pointer-events: none; }
+  .card:nth-child(1) { background: var(--claret); color: var(--cream); }
+  .card:nth-child(2) { background: oklch(0.88 0.035 70); }
+  .card:nth-child(3) { background: oklch(0.42 0.11 15); color: var(--cream); }
+  .card:nth-child(4) { background: oklch(0.98 0.012 80); }
+  .card:nth-child(even) .copy { order: 2; }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .copy { padding: 5vh 4vw; display: grid; grid-template-rows: auto 1fr auto; gap: 20px; }
+  .copy .meta { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; opacity: 0.7; }
+  .copy h2 { font: 400 clamp(36px, 4.6vw, 72px)/0.98 Newsreader, Georgia, serif; letter-spacing: -0.03em; max-width: 11ch; align-self: center; }
+  .copy h2 em { font-style: italic; }
+  .copy p { max-width: 40ch; opacity: 0.85; }
+  .copy .foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid currentColor; padding-top: 16px; margin-top: 20px; font-size: 15px; }
+  .tag { background: var(--sage); color: var(--claret); padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+
+  .outro { min-height: 70svh; padding: 12vh 6vw; display: grid; align-content: center; }
+  .outro p { font: 400 clamp(28px, 3.4vw, 48px)/1.15 Newsreader, Georgia, serif; max-width: 26ch; }
+  @media (max-width: 760px) { .card { grid-template-columns: 1fr; grid-template-rows: 38% 1fr; } .card:nth-child(even) .copy { order: 0; } .copy { padding: 4vh 6vw; } }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <h1>Marrow, a cookery school on Gloucester Road.</h1>
+    <p>Scroll down. Each course card sticks and the next one slides over it, so the earlier cards shrink back and darken into a stack.</p>
+  </section>
+
+  <section class="stack">
+    <article class="card" style="--i:0">
+      <img src="https://picsum.photos/id/292/1000/1000" alt="Red onion, parsnip and peppercorns on a chopping board">
+      <div class="copy">
+        <div class="meta"><span>Saturdays, 10am to 2pm</span><span>Course 1 of 4</span></div>
+        <h2>Knife skills, <em>properly.</em></h2>
+        <div><p>Four hours with Dan, who ran the pass at a Clifton bistro for eleven years. You'll joint a chicken, brunoise a shallot and leave with your own sharpened chef's knife.</p>
+        <div class="foot"><span>£95 · 8 places</span><span>Knife included</span></div></div>
+      </div>
+    </article>
+    <article class="card" style="--i:1">
+      <img src="https://picsum.photos/id/1080/1000/1000" alt="A crate of ripe strawberries">
+      <div class="copy">
+        <div class="meta"><span>June and July only</span><span>Course 2 of 4</span></div>
+        <h2>Jam, cordial and the <em>long</em> summer.</h2>
+        <div><p>Somerset strawberries from the Cheddar valley, picked that morning. Learn the wrinkle test, set a jam without pectin and take six jars home.</p>
+        <div class="foot"><span>£70 · 10 places</span><span class="tag">2 places left</span></div></div>
+      </div>
+    </article>
+    <article class="card" style="--i:2">
+      <img src="https://picsum.photos/id/488/1000/1000" alt="A bowl of chopped chillies and vegetables on a wooden board">
+      <div class="copy">
+        <div class="meta"><span>Thursday evenings</span><span>Course 3 of 4</span></div>
+        <h2>A curry from whole spices.</h2>
+        <div><p>Priya toasts, grinds and tempers everything from scratch, then you cook a Keralan fish curry and eat it together at the long table.</p>
+        <div class="foot"><span>£65 · 12 places</span><span>Supper included</span></div></div>
+      </div>
+    </article>
+    <article class="card" style="--i:3">
+      <img src="https://picsum.photos/id/431/1000/1000" alt="A flat white on a café counter">
+      <div class="copy">
+        <div class="meta"><span>Weekday mornings</span><span>Course 4 of 4</span></div>
+        <h2>Milk you can pour a <em>heart</em> with.</h2>
+        <div><p>An hour on our La Marzocco before the café opens. Steaming, texture and the one wrist movement that makes the pattern.</p>
+        <div class="foot"><span>£35 · 3 places</span><span>Starts 7.30am</span></div></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="outro"><p>Book at 214 Gloucester Road, Bristol, or call 0117 496 0718. Gift vouchers never expire.</p></section>
+
+<script>
+  // ponytail: sticky does the pinning; a few lines of eased maths do the stacking, no library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = [...document.querySelectorAll('.card')].map((el, i) => ({ el, depth: 0, k: [0.1, 0.08, 0.12, 0.09][i] }));
+  function tick() {
+    cards.forEach((c, i) => {
+      // depth = how many later cards have covered this one (0.6 = the next one is 60% of the way over it)
+      let depth = 0;
+      const stuck = c.el.getBoundingClientRect().top;
+      for (let j = i + 1; j < cards.length; j++) {
+        const next = cards[j].el.getBoundingClientRect().top;
+        depth += Math.min(1, Math.max(0, 1 - (next - stuck) / (innerHeight * 0.8)));
+      }
+      c.depth = still ? depth : c.depth + (depth - c.depth) * c.k;
+      c.el.style.setProperty('--s', (1 - c.depth * 0.06).toFixed(4));
+      c.el.style.setProperty('--dim', Math.min(0.55, c.depth * 0.22).toFixed(4));
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

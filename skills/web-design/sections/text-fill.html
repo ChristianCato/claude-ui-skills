@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text-fill section</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Fleece and Peat (hue 50); Loch is peat turned 160° and fills only the key phrase */
+  :root { --fleece: oklch(0.95 0.018 85); --peat: oklch(0.26 0.045 50); --loch: oklch(0.55 0.13 210); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--fleece); color: var(--peat); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  .intro { min-height: 85svh; padding: 10vh 6vw; display: grid; align-content: end; gap: 20px; }
+  .intro .kicker { font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.65; }
+  .intro h1 { font: 400 clamp(44px, 7vw, 108px)/0.96 Newsreader, Georgia, serif; letter-spacing: -0.03em; max-width: 12ch; }
+  .intro p { max-width: 46ch; opacity: 0.75; }
+
+  /* A tall wrapper gives the statement room to fill while it stays pinned */
+  .read { height: 280svh; }
+  .pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: 1fr 5fr; gap: 4vw; align-content: center; padding: 0 6vw; }
+  .pin aside { font-size: 14px; font-weight: 500; opacity: 0.6; padding-top: 1.2em; }
+  .statement { font: 400 clamp(30px, 3.9vw, 62px)/1.14 Newsreader, Georgia, serif; letter-spacing: -0.02em; max-width: 26ch; }
+  /* Each word fades from faint to full ink and rises a few pixels, driven by --f (0 to 1) */
+  .statement .w { display: inline-block; opacity: calc(0.14 + var(--f, 0) * 0.86); transform: translateY(calc((1 - var(--f, 0)) * 0.18em)); }
+  .statement .key { color: color-mix(in oklch, var(--peat), var(--loch) calc(var(--f, 0) * 100%)); }
+
+  .after { min-height: 80svh; padding: 12vh 6vw; display: grid; grid-template-columns: 1fr 5fr; gap: 4vw; }
+  .after div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; align-content: start; border-top: 1px solid oklch(0.26 0.045 50 / 0.2); padding-top: 28px; }
+  .after h3 { font: 400 28px/1.1 Newsreader, Georgia, serif; margin-bottom: 8px; }
+  .after p { opacity: 0.75; font-size: 16px; }
+  @media (max-width: 760px) { .pin, .after { grid-template-columns: 1fr; } .after div { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <p class="kicker">Wenlock Mill, Shropshire</p>
+    <h1>Blankets from one valley.</h1>
+    <p>Scroll down. The statement fills in word by word as you read, from faint to full ink, and one phrase fills in colour.</p>
+  </section>
+
+  <section class="read">
+    <div class="pin">
+      <aside>Why we started</aside>
+      <p class="statement">In 2019 the last carding machine in Much Wenlock was sold for scrap. We bought it back for £600, rebuilt it over two winters, and now every blanket we make is spun from fleece clipped <span class="key">within twelve miles of the mill door</span>. Nothing is bleached, nothing is shipped abroad to be finished, and if a sheep has a name we will tell you what it is.</p>
+    </div>
+  </section>
+
+  <section class="after">
+    <span></span>
+    <div>
+      <section><h3>Clun Forest</h3><p>Our everyday throw, soft enough for a sofa. 130 by 180 cm, £145.</p></section>
+      <section><h3>Shropshire</h3><p>Dense and warm, for a cold bedroom. 150 by 220 cm, £210.</p></section>
+      <section><h3>Mill ends</h3><p>Offcuts sold by weight on the first Saturday of each month.</p></section>
+    </div>
+  </section>
+
+<script>
+  // ponytail: split into word spans and ease each one, no library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.querySelector('.read'), statement = stage.querySelector('.statement');
+  for (const node of [...statement.childNodes]) {
+    const host = node.nodeType === 3 ? null : node;                    // text node, or the .key span
+    const parts = (host ? host.textContent : node.textContent).split(/(\s+)/);
+    const frag = document.createDocumentFragment();
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) { frag.append(part); continue; }
+      const s = document.createElement('span'); s.className = host ? 'w key' : 'w'; s.textContent = part; frag.append(s);
+    }
+    node.replaceWith(frag);
+  }
+  const words = [...statement.querySelectorAll('.w')].map((el, i) => ({ el, f: 0, k: 0.08 + ((i * 7) % 5) * 0.015 }));
+  function tick() {
+    const r = stage.getBoundingClientRect();
+    // fill runs from when the pin locks to 85% of the way through, so it's finished before the section leaves
+    const p = Math.min(1, Math.max(0, -r.top / ((r.height - innerHeight) * 0.85)));
+    const head = p * (words.length + 4);                                // reading position, in words
+    for (const [i, w] of words.entries()) {
+      const target = Math.min(1, Math.max(0, (head - i) / 4));          // each word takes about four words' worth of scroll
+      w.f = still ? 1 : w.f + (target - w.f) * w.k;
+      w.el.style.setProperty('--f', w.f.toFixed(3));
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

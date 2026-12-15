@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+
+<!-- Claude: replace this JSON with the review's data. Keep the shape; the page works everything else out. -->
+<script id="report-data" type="application/json">
+{
+  "project": "Northline Apprenticeships",
+  "page": "Campaign landing page",
+  "url": "https://example.com/apprenticeships",
+  "date": "2026-12-15",
+  "kind": "web-design",
+  "before": { "design": 58, "polish": 52, "copy": 61, "responsive": 64, "accessibility": 71, "speed": 54 },
+  "after":  { "design": 88, "polish": 91, "copy": 93, "responsive": 92, "accessibility": 96, "speed": 93 },
+  "metrics": [ ["Lighthouse performance", "54", "93"], ["LCP", "4.8 s", "1.9 s"], ["CLS", "0.21", "0.02"], ["Page weight", "3.9 MB", "0.9 MB"], ["Lighthouse accessibility", "71", "100"] ],
+  "fixed": [
+    { "category": "design", "text": "Hero product scaled past the frame and overlapping the headline", "where": "Hero.tsx:24" },
+    { "category": "design", "text": "Flat gradient background replaced with a paper texture", "where": "globals.css:12" },
+    { "category": "polish", "text": "Removed borders around every card; grouped with spacing instead", "where": "Card.tsx:8" },
+    { "category": "polish", "text": "Dropdown 400 ms → 180 ms open, 120 ms close", "where": "Menu.tsx:42" },
+    { "category": "copy", "text": "\"Unlock your future\" → \"Paid apprenticeships in Leeds, starting September\"", "where": "Hero.tsx:12" },
+    { "category": "copy", "text": "\"Submit\" → \"Start my application\"", "where": "ApplyForm.tsx:58" },
+    { "category": "responsive", "text": "Hero height 100vh → 100svh; subject re-cropped for 390 px", "where": "Hero.css:4" },
+    { "category": "accessibility", "text": "Placeholder text contrast 2.8:1 → 4.7:1", "where": "forms.css:22" },
+    { "category": "accessibility", "text": "Menu button was a div; now a <button> with aria-expanded", "where": "Nav.tsx:18" },
+    { "category": "speed", "text": "Hero JPEG 2.1 MB → AVIF 140 KB with fetchpriority high", "where": "Hero.tsx:14" },
+    { "category": "speed", "text": "Chat widget loads on first interaction instead of in the head", "where": "app.tsx:31" }
+  ],
+  "left": [
+    { "text": "No parallax tilt on the hero", "why": "Most traffic is mobile" },
+    { "text": "Comparison table scrolls sideways on phones", "why": "Seven columns; cards would hide the comparison" }
+  ],
+  "next": [
+    { "category": "design", "text": "Replace the stock hero photo with a real apprentice on site", "points": 4 },
+    { "category": "accessibility", "text": "Add captions to the hero video", "points": 3 },
+    { "category": "copy", "text": "Rewrite the FAQ answers that open with \"Great question\"", "points": 2 }
+  ],
+  "history": [ { "date": "2026-10-06", "overall": 49 }, { "date": "2026-11-02", "overall": 57 } ]
+}
+</script>
+
+<style>
+  :root {
+    --paper: oklch(0.965 0.006 255); --surface: oklch(1 0 0); --ink: oklch(0.2 0.025 262); --muted: oklch(0.5 0.02 262);
+    --faint: oklch(0.2 0.025 262 / 0.08); --proof: oklch(0.56 0.18 28);
+    --b-ship: oklch(0.62 0.14 155); --b-near: oklch(0.74 0.14 75); --b-pass: oklch(0.68 0.16 48); --b-not: oklch(0.58 0.19 28);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 400 15px/1.5 "Hanken Grotesk", system-ui, sans-serif; padding: 40px clamp(16px, 5vw, 64px) 72px; max-width: 1240px; margin: 0 auto; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .mark { width: 40px; height: 40px; flex: none; }
+  .top .who { font-size: 13px; color: var(--muted); }
+  .top h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .top .date { margin-left: auto; font-size: 13px; color: var(--muted); text-align: right; }
+  .top a { color: inherit; }
+
+  .hero { background: var(--ink); color: oklch(0.96 0.01 255); border-radius: 28px; padding: clamp(24px, 4vw, 44px); display: grid; grid-template-columns: auto 1fr auto; gap: clamp(24px, 4vw, 56px); align-items: center; margin-bottom: 20px; position: relative; overflow: hidden; }
+  .ring { width: 220px; height: 220px; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring .score { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring .score b { font: 600 76px/1 "Hanken Grotesk", sans-serif; letter-spacing: -0.05em; }
+  .ring .score span { font-size: 13px; color: oklch(0.78 0.02 255); }
+  .verdict { font: 400 clamp(40px, 5vw, 64px)/1 Newsreader, Georgia, serif; letter-spacing: -0.03em; }
+  .verdict-sub { margin-top: 14px; font-size: 17px; color: oklch(0.85 0.02 255); max-width: 34ch; }
+  .verdict-sub b { color: oklch(1 0 0); font-weight: 600; }
+  .trend { align-self: stretch; display: grid; align-content: end; gap: 8px; min-width: 180px; }
+  .trend .label { font-size: 12px; color: oklch(0.72 0.02 255); }
+  .trend svg text { font: 500 11px "Hanken Grotesk", sans-serif; fill: oklch(0.72 0.02 255); }
+
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  .cat { background: var(--surface); border-radius: 18px; padding: 20px 22px 22px; box-shadow: 0 1px 2px oklch(0.2 0.03 262 / 0.05), 0 6px 20px -10px oklch(0.2 0.03 262 / 0.15); }
+  .cat .head { display: flex; justify-content: space-between; align-items: baseline; }
+  .cat .name { font-weight: 600; }
+  .cat .skill { font-size: 12px; color: var(--muted); }
+  .cat .value { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 14px; }
+  .cat .value b { font-size: 44px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+  .chip { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: oklch(0.62 0.14 155 / 0.12); color: oklch(0.45 0.12 155); }
+  .chip.down { background: oklch(0.58 0.19 28 / 0.12); color: var(--b-not); }
+  .track { position: relative; height: 10px; border-radius: 999px; background: var(--faint); }
+  .track .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; width: 0; transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .track .was { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--ink); opacity: 0; transition: opacity 0.3s 0.6s; }
+  .track .was::after { content: attr(data-label); position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .cat .foot { height: 16px; }
+
+  .row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--surface); border-radius: 18px; padding: 24px 26px; box-shadow: 0 1px 2px oklch(0.2 0.03 262 / 0.05), 0 6px 20px -10px oklch(0.2 0.03 262 / 0.15); }
+  .card h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .card .sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+  .next { display: grid; gap: 10px; }
+  .next li { list-style: none; display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; padding: 14px 16px; border-radius: 14px; background: oklch(0.56 0.18 28 / 0.06); }
+  .next .pts { font: 600 26px/1 "Hanken Grotesk", sans-serif; color: var(--proof); letter-spacing: -0.03em; }
+  .next .pts small { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-top: 3px; }
+  .next .what { font-weight: 500; }
+  .next .area { font-size: 12px; color: var(--muted); }
+  ol.next { padding: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 0 0 8px; }
+  td { padding: 10px 0; border-top: 1px solid var(--faint); }
+  th:not(:first-child), td:not(:first-child) { text-align: right; }
+  td.after { font-weight: 600; }
+
+  .fixed { columns: 2; column-gap: 32px; }
+  .group { break-inside: avoid; margin-bottom: 18px; }
+  .group h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+  .group h3 i { width: 8px; height: 8px; border-radius: 50%; }
+  .group ul { padding: 0; }
+  .group li { list-style: none; padding: 6px 0 6px 16px; position: relative; font-size: 14px; }
+  .group li::before { content: ""; position: absolute; left: 0; top: 14px; width: 6px; height: 2px; background: var(--muted); opacity: 0.5; }
+  .group li code { font-size: 12px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .left li { list-style: none; padding: 8px 0; border-top: 1px solid var(--faint); font-size: 14px; }
+  .left li span { color: var(--muted); }
+  .left { padding: 0; }
+
+  footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
+  footer a { color: inherit; }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .trend { min-width: 0; } .cats { grid-template-columns: repeat(2, 1fr); } .row { grid-template-columns: 1fr; } .fixed { columns: 1; } }
+  @media (max-width: 560px) { .cats { grid-template-columns: 1fr; } .ring { width: 180px; height: 180px; } .ring .score b { font-size: 60px; } }
+  @media (prefers-reduced-motion: reduce) { *, .reveal { transition: none !important; opacity: 1 !important; transform: none !important; } }
+</style>
+</head>
+<body>
+  <div class="top">
+    <svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="oklch(0.2 0.025 262)"/><text x="64" y="80" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="64" fill="#f4f6fb">ui</text><path d="M47 106 L64 91 L81 106" fill="none" stroke="#e0533f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><div class="who" id="who"></div><h1 id="page"></h1></div>
+    <div class="date" id="date"></div>
+  </div>
+
+  <section class="hero" aria-label="Overall score">
+    <div class="ring">
+      <svg viewBox="0 0 220 220" aria-hidden="true">
+        <circle cx="110" cy="110" r="96" fill="none" stroke="oklch(1 0 0 / 0.1)" stroke-width="16"/>
+        <circle id="ring-before" cx="110" cy="110" r="96" fill="none" stroke="oklch(1 0 0 / 0.28)" stroke-width="16" stroke-linecap="round"/>
+        <circle id="ring-after" cx="110" cy="110" r="96" fill="none" stroke-width="16" stroke-linecap="round"/>
+      </svg>
+      <div class="score"><b class="num" id="overall">0</b><span>out of 100</span></div>
+    </div>
+    <div>
+      <div class="verdict" id="verdict"></div>
+      <p class="verdict-sub" id="verdict-sub"></p>
+    </div>
+    <div class="trend" id="trend"></div>
+  </section>
+
+  <section class="cats" id="cats" aria-label="Scores by area"></section>
+
+  <section class="row">
+    <div class="card reveal">
+      <h2>Next three fixes</h2>
+      <p class="sub">What would add the most to the overall score from here</p>
+      <ol class="next" id="next"></ol>
+    </div>
+    <div class="card reveal" id="metrics-card">
+      <h2>Measured</h2>
+      <p class="sub">Lighthouse, mobile</p>
+      <table class="num"><thead><tr><th></th><th>Before</th><th>After</th></tr></thead><tbody id="metrics"></tbody></table>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card reveal">
+      <h2>What changed</h2>
+      <p class="sub" id="fixed-count"></p>
+      <div class="fixed" id="fixed"></div>
+    </div>
+    <div class="card reveal">
+      <h2>Left as is</h2>
+      <p class="sub">Deliberate, with the reason</p>
+      <ul class="left" id="left"></ul>
+    </div>
+  </section>
+
+  <footer>Made with <a href="https://github.com/ChristianCato/claude-ui-skills">Claude UI skills</a> · ui-review</footer>
+
+<script>
+  // ponytail: plain DOM and SVG, no framework. Everything derived from the JSON above, so scores can't disagree.
+  const D = JSON.parse(document.getElementById('report-data').textContent);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CATS = [
+    ['design', D.kind === 'ui-dashboards' ? 'Design' : 'Design', D.kind || 'web-design', 20],
+    ['polish', 'Polish', 'ui-polish', 20], ['accessibility', 'Accessibility', 'ui-accessibility', 20],
+    ['copy', 'Copy', 'ui-copy', 15], ['responsive', 'Responsive', 'ui-responsive', 15], ['speed', 'Speed', 'ui-speed', 10],
+  ];
+  const overall = s => s ? Math.round(CATS.reduce((t, [k, , , w]) => t + (s[k] ?? 0) * w, 0) / 100) : null;
+  const band = v => v >= 90 ? ['Ship it', 'var(--b-ship)'] : v >= 75 ? ['Nearly there', 'var(--b-near)'] : v >= 60 ? ['Needs a pass', 'var(--b-pass)'] : ['Not ready', 'var(--b-not)'];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const after = overall(D.after), before = overall(D.before), [verdict, colour] = band(after);
+  document.title = `UI review: ${D.page} · ${after}`;
+  document.getElementById('who').textContent = D.project;
+  document.getElementById('page').textContent = D.page;
+  document.getElementById('date').innerHTML = `${fmtDate(D.date)}${D.url ? `<br><a href="${esc(D.url)}">${esc(D.url.replace(/^https?:\/\//, ''))}</a>` : ''}`;
+  document.getElementById('verdict').textContent = verdict;
+  const last = (D.history || []).at(-1);
+  document.getElementById('verdict-sub').innerHTML = [
+    before != null ? `Up <b>${after - before} points</b> in this review, from ${before} to ${after}.` : `Scored ${after} overall.`,
+    last ? `${last.overall} at the last review on ${fmtDate(last.date).replace(/ \d{4}$/, '')}.` : '',
+  ].join(' ');
+
+  // Score ring: the old score as a faint arc, the new one sweeps past it
+  const C = 2 * Math.PI * 96, ra = document.getElementById('ring-after'), rb = document.getElementById('ring-before');
+  for (const r of [ra, rb]) { r.style.strokeDasharray = C; r.style.strokeDashoffset = C; }
+  ra.style.stroke = colour;
+  const num = document.getElementById('overall'), from = before ?? 0, t0 = performance.now() + 350;
+  rb.style.transition = 'stroke-dashoffset 0.6s ease-out'; if (before != null) requestAnimationFrame(() => rb.style.strokeDashoffset = C * (1 - before / 100));
+  (function tick(now) {
+    const t = still ? 1 : Math.max(0, Math.min(1, (now - t0) / 1400)), e = 1 - Math.pow(1 - t, 4), v = from + (after - from) * e;
+    ra.style.strokeDashoffset = C * (1 - v / 100); num.textContent = Math.round(v);
+    if (t < 1) requestAnimationFrame(tick);
+  })(performance.now());
+
+  // Trend across reviews
+  const pts = [...(D.history || []), { date: D.date, overall: after }];
+  if (pts.length > 1) {
+    const W = 220, H = 100, x = i => 24 + i * ((W - 48) / (pts.length - 1)), y = v => H - 22 - (v / 100) * (H - 44);
+    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.overall)}`).join('');
+    document.getElementById('trend').innerHTML = `<div class="label">Overall, by review</div>
+      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-label="Overall score by review">
+        <path d="${d}" fill="none" stroke="oklch(1 0 0 / 0.5)" stroke-width="2" stroke-linejoin="round"/>
+        ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.overall)}" r="${i === pts.length - 1 ? 5 : 3.5}" fill="${i === pts.length - 1 ? colour : 'oklch(1 0 0 / 0.6)'}"/>
+        <text x="${x(i)}" y="${y(p.overall) - 10}" text-anchor="middle">${p.overall}</text>
+        <text x="${x(i)}" y="${H - 4}" text-anchor="middle">${new Date(p.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</text>`).join('')}
+      </svg>`;
+  }
+
+  // Category cards
+  document.getElementById('cats').innerHTML = CATS.map(([k, name, skill]) => {
+    const a = D.after[k], b = D.before?.[k], diff = b != null ? a - b : null;
+    return `<div class="cat reveal"><div class="head"><span class="name">${name}</span><span class="skill">${skill}</span></div>
+      <div class="value"><b class="num">${a}</b>${diff != null && diff !== 0 ? `<span class="chip num${diff < 0 ? ' down' : ''}">${diff > 0 ? '+' : ''}${diff}</span>` : ''}</div>
+      <div class="track"><div class="fill" data-w="${a}" style="background:${band(a)[1]}"></div>${b != null ? `<div class="was" style="left:${b}%" data-label="was ${b}"></div>` : ''}</div><div class="foot"></div></div>`;
+  }).join('');
+
+  // Next fixes, measured numbers, changes, left alone
+  const label = k => (CATS.find(c => c[0] === k) || [, k])[1];
+  document.getElementById('next').innerHTML = (D.next || []).map(n =>
+    `<li><span class="pts num">+${n.points}<small>points</small></span><span><span class="what">${esc(n.text)}</span><br><span class="area">${label(n.category)}</span></span></li>`).join('');
+  if (D.metrics?.length) document.getElementById('metrics').innerHTML = D.metrics.map(([m, b, a]) => `<tr><td>${esc(m)}</td><td>${esc(b)}</td><td class="after">${esc(a)}</td></tr>`).join('');
+  else document.getElementById('metrics-card').remove();
+  const groups = CATS.map(([k, name]) => [name, (D.fixed || []).filter(f => f.category === k), band(D.after[k])[1]]).filter(g => g[1].length);
+  document.getElementById('fixed-count').textContent = `${(D.fixed || []).length} fixes across ${groups.length} areas`;
+  document.getElementById('fixed').innerHTML = groups.map(([name, items, c]) =>
+    `<div class="group"><h3><i style="background:${c}"></i>${name}</h3><ul>${items.map(f => `<li>${esc(f.text)}${f.where ? ` <code>${esc(f.where)}</code>` : ''}</li>`).join('')}</ul></div>`).join('');
+  document.getElementById('left').innerHTML = (D.left || []).map(l => `<li>${esc(l.text)}<br><span>${esc(l.why)}</span></li>`).join('') || '<li><span>Nothing; every finding was fixed.</span></li>';
+
+  // Entrance: cards rise in, bars fill, the old score marker appears. Once, on load.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('in'), still ? 0 : 500 + i * 70));
+    document.querySelectorAll('.cat .fill').forEach((el, i) => setTimeout(() => el.style.width = el.dataset.w + '%', still ? 0 : 700 + i * 70));
+    document.querySelectorAll('.was').forEach(el => el.style.opacity = 0.55);
+  }));
+</script>
+</body>
+</html>

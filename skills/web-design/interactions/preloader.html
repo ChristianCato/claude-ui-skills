@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preloader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Sand, Deep Teal, and Coral (teal's hue 210 turned 165° round the wheel) */
+  :root { --sand: oklch(0.94 0.02 85); --teal: oklch(0.26 0.05 210); --coral: oklch(0.7 0.16 15); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--teal); color: var(--sand); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+
+  .page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 4vh 5vw 5vh; position: relative; overflow: hidden; }
+  .page::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("https://picsum.photos/id/203/2000/1300") center 60% / cover; }
+  .page::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(in oklch, oklch(0.2 0.05 210 / 0.55), oklch(0.2 0.05 210 / 0.1) 30%, oklch(0.2 0.05 210 / 0.8)); }
+  nav { display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
+  nav .links { display: flex; gap: 28px; font-size: 16px; }
+  nav a { color: inherit; text-decoration: none; }
+  h1 { align-self: end; font: 400 clamp(56px, 9.5vw, 156px)/0.95 Newsreader, Georgia, serif; letter-spacing: -0.035em; max-width: 12ch; margin-bottom: 4vh; }
+  h1 em { color: var(--coral); }
+  /* each word sits in a mask; the inner span rises into it */
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .w > span { display: inline-block; transform: translateY(105%) rotate(4deg); transform-origin: 0 100%; opacity: 0;
+              transition: transform 0.9s cubic-bezier(0.2, 0.85, 0.2, 1), opacity 0.5s ease-out; transition-delay: calc(var(--i) * 80ms + 150ms); }
+  .ready .w > span { transform: none; opacity: 1; }
+  .foot { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .foot p { max-width: 40ch; opacity: 0; transform: translateY(12px); transition: opacity 0.6s ease-out 0.9s, transform 0.6s ease-out 0.9s; }
+  .ready .foot p { opacity: 0.85; transform: none; }
+  .replay { font: 500 16px/1 "Hanken Grotesk", sans-serif; color: var(--teal); background: var(--sand); border: 0; border-radius: 999px; height: 48px; padding: 0 24px; cursor: pointer; }
+  .replay:hover { background: oklch(0.98 0.015 85); }
+  .replay:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+
+  /* The curtain: a full-screen panel that wipes upward with clip-path once the count hits 100 */
+  .loader { position: fixed; inset: 0; z-index: 5; background: var(--sand); color: var(--teal); display: grid; grid-template-rows: 1fr auto; padding: 4vh 5vw 3vh;
+            clip-path: inset(0 0 0 0); }
+  .loader.gone { clip-path: inset(0 0 100% 0); transition: clip-path 0.85s cubic-bezier(0.76, 0, 0.24, 1); }
+  .loader.gone .count { transform: translateY(-30%); opacity: 0; transition: transform 0.6s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.4s ease-in; }
+  .loader .name { font-weight: 500; }
+  .count { align-self: end; font: 800 clamp(120px, 26vw, 420px)/0.8 "Hanken Grotesk", sans-serif; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+  .count sup { font-size: 0.22em; letter-spacing: 0; vertical-align: top; margin-left: 0.1em; }
+  .bar { height: 3px; margin-top: 3vh; background: oklch(0.26 0.05 210 / 0.12); }
+  .bar i { display: block; height: 100%; background: var(--coral); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+  @media (prefers-reduced-motion: reduce) { .loader.gone, .loader.gone .count, .w > span, .foot p { transition: none; } }
+  @media (max-width: 720px) { nav .links { display: none; } }
+</style>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="name">Lowtide Film Festival</div>
+    <div><div class="count"><span>0</span><sup>%</sup></div><div class="bar"><i></i></div></div>
+  </div>
+
+  <main class="page">
+    <nav><span>Lowtide Film Festival</span><span class="links"><a href="#">Programme</a><a href="#">Venues</a><a href="#">Passes</a></span></nav>
+    <h1>Films on the beach at <em>low tide.</em></h1>
+    <div class="foot">
+      <p>Whitstable, 4 to 9 August. Watch the counter run to 100, the curtain wipe up, and the headline rise word by word.</p>
+      <button class="replay" type="button">Replay the intro</button>
+    </div>
+  </main>
+
+<script>
+  // ponytail: one rAF counter and two CSS transitions; no library, no real asset tracking (it's a staged intro, not a progress bar)
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loader = document.querySelector('.loader'), num = loader.querySelector('.count span'), bar = loader.querySelector('.bar');
+  const page = document.querySelector('.page'), h1 = page.querySelector('h1');
+  const DURATION = 2400;
+
+  // wrap each word in a mask once; the index drives the stagger in CSS
+  let i = 0;
+  for (const node of [...h1.childNodes]) {
+    const words = node.textContent.trim().split(/\s+/);
+    const wrapped = words.map(w => `<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(' ');
+    if (node.nodeType === 3) node.replaceWith(document.createRange().createContextualFragment(wrapped + ' '));
+    else node.innerHTML = wrapped;
+  }
+  h1.setAttribute('aria-label', h1.textContent.replace(/\s+/g, ' ').trim());
+
+  // ease-in-out with a slow middle, like loading that hesitates, then lands
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let raf;
+  const replay = document.querySelector('.replay');
+  let replayed = false;
+  function run() {
+    cancelAnimationFrame(raf);
+    loader.classList.remove('gone'); page.classList.remove('ready');
+    page.inert = true;
+    if (still) { num.textContent = 100; finish(); return; }
+    const start = performance.now();
+    (function frame(now) {
+      const t = Math.min(1, (now - start) / DURATION), p = ease(t);
+      num.textContent = Math.round(p * 100);
+      bar.style.setProperty('--p', p.toFixed(4));
+      if (t < 1) raf = requestAnimationFrame(frame); else setTimeout(finish, 250);
+    })(start);
+  }
+  function finish() {
+    loader.classList.add('gone'); page.inert = false;
+    if (replayed) replay.focus({ preventScroll: true });   // inert dropped focus; hand it back to the button that was pressed
+    setTimeout(() => page.classList.add('ready'), still ? 0 : 350);   // headline starts as the curtain clears its line
+  }
+  replay.addEventListener('click', () => { replayed = true; run(); });
+  run();
+</script>
+</body>
+</html>

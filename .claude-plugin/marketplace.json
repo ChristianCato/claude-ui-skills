@@ -1,11 +1,13 @@
 {
   "name": "claude-ui-skills",
-  "owner": { "name": "Christian Cato" },
+  "owner": {
+    "name": "Christian Cato"
+  },
   "plugins": [
     {
       "name": "ui-skills",
       "source": "./",
-      "description": "web-design, ui-polish and ui-copy: design a page, then fix how it looks and what it says."
+      "description": "Eight skills that make front-ends built with Claude look and read like a person made them, with a scored ui-review and 26 working animated demos."
     }
   ]
 }

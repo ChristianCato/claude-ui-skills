@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Count-up stats section</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Chalk and Spruce (hue 175); Ember is spruce turned 150° and marks only the record month */
+  :root { --chalk: oklch(0.95 0.012 120); --spruce: oklch(0.29 0.05 175); --ember: oklch(0.66 0.17 35); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--chalk); color: var(--spruce); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  .intro { min-height: 100svh; padding: 10vh 6vw; display: grid; align-content: end; gap: 20px; }
+  .intro .kicker { font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.65; }
+  .intro h1 { font: 400 clamp(44px, 7vw, 108px)/0.96 Newsreader, Georgia, serif; letter-spacing: -0.03em; max-width: 13ch; }
+  .intro p { max-width: 46ch; opacity: 0.75; }
+
+  .band { background: var(--spruce); color: var(--chalk); padding: 9vh 6vw 10vh; display: grid; gap: 7vh; }
+  .band h2 { font: 400 clamp(26px, 2.6vw, 38px)/1.15 Newsreader, Georgia, serif; max-width: 34ch; }
+  .stats { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 4vw; }
+  .stat { border-top: 1px solid oklch(0.95 0.012 120 / 0.25); padding-top: 20px; transform: translateY(calc((1 - var(--e, 0)) * 40px)); opacity: calc(0.25 + var(--e, 0) * 0.75); }
+  .num { display: block; font: 700 clamp(48px, 6vw, 96px)/1 "Hanken Grotesk", sans-serif; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat:first-child .num { font-size: clamp(64px, 8.5vw, 136px); }
+  .stat p { margin-top: 10px; font-size: 16px; opacity: 0.75; max-width: 24ch; }
+
+  .chart { display: grid; grid-template-columns: 1fr 3fr; gap: 4vw; align-items: end; }
+  .chart p { font-size: 16px; opacity: 0.75; max-width: 28ch; }
+  .chart p strong { display: block; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; margin-bottom: 8px; }
+  .bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; height: 210px; align-items: end; border-bottom: 1px solid oklch(0.95 0.012 120 / 0.3); }
+  .bars div { position: relative; height: calc(var(--v) * 1%); }
+  .bars i { position: absolute; inset: 0; background: oklch(0.95 0.012 120 / 0.85); border-radius: 3px 3px 0 0; transform-origin: 50% 100%; transform: scaleY(var(--e, 0)); }
+  .bars .best i { background: var(--ember); }
+  .bars b { position: absolute; left: 0; right: 0; bottom: calc(100% * var(--e, 0) + 6px); text-align: center; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: var(--e, 0); }
+  .bars span { position: absolute; top: calc(100% + 8px); left: 0; right: 0; text-align: center; font-size: 12px; opacity: 0.6; }
+
+  .outro { min-height: 70svh; padding: 14vh 6vw; }
+  .outro p { font: 400 clamp(26px, 3vw, 42px)/1.2 Newsreader, Georgia, serif; max-width: 28ch; }
+  @media (max-width: 860px) { .stats { grid-template-columns: 1fr 1fr; } .chart { grid-template-columns: 1fr; } .bars { gap: 5px; } }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <p class="kicker">Hale Retrofit Co-op, Leeds</p>
+    <h1>Our first full year, in numbers.</h1>
+    <p>Scroll down. When the green band comes into view the figures count up and the chart draws in alongside them, once.</p>
+  </section>
+
+  <section class="band">
+    <h2>In 2026 we insulated, re-glazed and heat-pumped our way across West Yorkshire.</h2>
+    <div class="stats">
+      <!-- data-to is the final value; data-dp the decimal places; prefix and suffix stay put so the width doesn't jump -->
+      <div class="stat"><span class="num" data-to="4.2" data-dp="1" data-pre="£" data-suf="m">£0.0m</span><p>saved on members' energy bills, by our own meter readings.</p></div>
+      <div class="stat"><span class="num" data-to="612" data-dp="0">0</span><p>homes finished, from Armley back-to-backs to farmhouses near Otley.</p></div>
+      <div class="stat"><span class="num" data-to="38" data-dp="0" data-suf=" days">0 days</span><p>from survey to sign-off, on average.</p></div>
+      <div class="stat"><span class="num" data-to="71" data-dp="0" data-suf="%">0%</span><p>less gas burned in a typical finished house.</p></div>
+    </div>
+    <div class="chart">
+      <p><strong>Homes finished each month</strong>October was our best month, after the second crew started in Bradford.</p>
+      <div class="bars" role="img" aria-label="Homes finished per month in 2026, rising from 22 in January to 84 in October">
+        <div style="--v:26"><i></i><b>22</b><span>Jan</span></div>
+        <div style="--v:30"><i></i><b>25</b><span>Feb</span></div>
+        <div style="--v:38"><i></i><b>32</b><span>Mar</span></div>
+        <div style="--v:45"><i></i><b>38</b><span>Apr</span></div>
+        <div style="--v:52"><i></i><b>44</b><span>May</span></div>
+        <div style="--v:50"><i></i><b>42</b><span>Jun</span></div>
+        <div style="--v:57"><i></i><b>48</b><span>Jul</span></div>
+        <div style="--v:64"><i></i><b>54</b><span>Aug</span></div>
+        <div style="--v:83"><i></i><b>70</b><span>Sep</span></div>
+        <div class="best" style="--v:100"><i></i><b>84</b><span>Oct</span></div>
+        <div style="--v:89"><i></i><b>75</b><span>Nov</span></div>
+        <div style="--v:69"><i></i><b>58</b><span>Dec</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="outro"><p>Membership is £25 for life. Every member gets a free survey and a say in where the crews go next.</p></section>
+
+<script>
+  // ponytail: one eased value per element, started once when the band is in view, no library (frame-counted, so a 120Hz screen runs it twice as fast)
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const band = document.querySelector('.band');
+  const stats = [...band.querySelectorAll('.stat')].map((el, i) => {
+    const n = el.querySelector('.num'), d = n.dataset;
+    return { el, n, to: +d.to, dp: +d.dp, pre: d.pre || '', suf: d.suf || '', t: 0, x: 0, delay: i * 9, frames: [110, 130, 85, 100][i] };
+  });
+  const bars = [...band.querySelectorAll('.bars div')].map((el, i) => ({ el, x: 0, v: 0, delay: 20 + i * 4, k: 0.05 + (i % 4) * 0.008 }));
+  let started = false, frame = 0;
+  const fmt = s => s.pre + (s.to * s.x).toLocaleString('en-GB', { minimumFractionDigits: s.dp, maximumFractionDigits: s.dp }) + s.suf;
+  function tick() {
+    if (!started && band.getBoundingClientRect().top < innerHeight * 0.4) started = true;   // once only, never resets
+    if (started) {
+      frame++;
+      for (const s of stats) {
+        if (frame > s.delay) s.t = still ? 1 : Math.min(1, s.t + 1 / s.frames);   // each figure runs for its own length of time
+        s.x = 1 - Math.pow(1 - s.t, 4);                                            // ease out: fast at first, settling onto the real number
+        s.n.textContent = fmt(s);
+        s.el.style.setProperty('--e', Math.min(1, s.x * 1.6).toFixed(4));
+      }
+      for (const b of bars) {
+        if (frame > b.delay) {
+          if (still) b.x = 1; else { b.v = (b.v + (1 - b.x) * b.k) * 0.8; b.x += b.v; } // small spring, so each bar overshoots a touch
+        }
+        b.el.style.setProperty('--e', b.x.toFixed(4));
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

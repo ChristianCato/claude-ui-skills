@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five section transitions · Claude UI skills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: oklch(0.96 0.008 250); --ink: oklch(0.2 0.02 260); --red: oklch(0.58 0.19 28); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; padding: 10vh 6vw; }
+  h1 { font: 400 clamp(40px, 6vw, 84px)/1 Newsreader, Georgia, serif; letter-spacing: -0.03em; max-width: 14ch; }
+  .lede { max-width: 52ch; margin: 20px 0 8vh; color: oklch(0.42 0.02 260); }
+  ol { list-style: none; padding: 0; border-top: 1px solid oklch(0 0 0 / 0.1); }
+  li a { display: grid; grid-template-columns: 3ch 1fr 2fr; gap: 24px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid oklch(0 0 0 / 0.1); color: inherit; text-decoration: none; }
+  li a:hover .name { color: var(--red); }
+  .n { font-variant-numeric: tabular-nums; color: oklch(0.55 0.02 260); font-size: 14px; }
+  .name { font: 400 clamp(24px, 2.6vw, 36px)/1.1 Newsreader, Georgia, serif; transition: color 0.15s; }
+  .what { color: oklch(0.42 0.02 260); }
+  footer { margin-top: 8vh; font-size: 14px; color: oklch(0.5 0.02 260); }
+  footer a { color: inherit; }
+  @media (max-width: 720px) { li a { grid-template-columns: 3ch 1fr; } .what { grid-column: 2; } }
+</style>
+</head>
+<body>
+  <h1>Five ways to move between sections.</h1>
+  <p class="lede">Working versions of the section transitions in the web-design skill. Open one and scroll down slowly. Each is a single HTML file with no libraries, so you can read the source or hand it to Claude to adapt.</p>
+  <ol>
+    <li><a href="colour-shift.html"><span class="n">1</span><span class="name">Colour shift</span><span class="what">The page's background and text colours blend from one section to the next as you scroll.</span></a></li>
+    <li><a href="horizontal-scroll.html"><span class="n">2</span><span class="name">Horizontal scroll</span><span class="what">The section pins and a row of photos slides sideways, each drifting inside its frame.</span></a></li>
+    <li><a href="stacking-cards.html"><span class="n">3</span><span class="name">Stacking cards</span><span class="what">Each card sticks and the next covers it; the ones underneath shrink back and darken.</span></a></li>
+    <li><a href="text-fill.html"><span class="n">4</span><span class="name">Text fill</span><span class="what">A long statement fills in word by word as you read, with one phrase in colour.</span></a></li>
+    <li><a href="count-up.html"><span class="n">5</span><span class="name">Count-up</span><span class="what">Figures count up and a bar chart draws in when the band comes into view, once.</span></a></li>
+  </ol>
+  <footer>Part of <a href="https://github.com/ChristianCato/claude-ui-skills">Claude UI skills</a> by Christian Cato. MIT licence.</footer>
+</body>
+</html>

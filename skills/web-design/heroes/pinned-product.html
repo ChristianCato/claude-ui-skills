@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinned-product hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Paper (light), Forest (dark), Ember (accent: Forest's hue 160 turned 125° to 35, the warmth of the dial) */
+  :root { --paper: oklch(0.95 0.012 80); --forest: oklch(0.27 0.05 160); --ember: oklch(0.7 0.18 35); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--forest); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+
+  .bar { padding: 24px 6vw; display: flex; justify-content: space-between; font-size: 15px; }
+  .bar a { color: inherit; text-decoration: none; margin-left: 28px; }
+  .intro { min-height: 58svh; padding: 6vh 6vw 4vh; display: grid; align-content: end; gap: 20px; }
+  .intro h1 { font: 400 clamp(48px, 7.5vw, 116px)/0.95 Newsreader, Georgia, serif; letter-spacing: -0.035em; max-width: 12ch; }
+  .intro p { max-width: 46ch; opacity: 0.75; }
+
+  /* The tour: product pinned on the left, four blocks of copy scroll past on the right */
+  .tour { display: grid; grid-template-columns: 1.1fr 1fr; }
+  .stick { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; }
+  .blocks article { min-height: 100svh; display: grid; align-content: center; padding: 0 8vw 0 2vw; }
+  .blocks .n { font-size: 14px; font-variant-numeric: tabular-nums; opacity: 0.6; }
+  .blocks h2 { font: 400 clamp(34px, 3.6vw, 54px)/1.02 Newsreader, Georgia, serif; letter-spacing: -0.025em; margin: 10px 0 16px; max-width: 14ch; }
+  .blocks p { max-width: 38ch; opacity: 0.8; }
+
+  /* The thermostat, built from CSS: knurled metal ring, dark glass face, an Ember arc for the set point */
+  .device {
+    --size: min(68vmin, 540px);
+    width: var(--size); aspect-ratio: 1; position: relative; border-radius: 50%;
+    transform: translate(var(--tx, 0), var(--ty, 0)) scale(var(--sc, 1));
+    box-shadow: 0 calc(var(--size) * 0.06) calc(var(--size) * 0.12) oklch(0.27 0.05 160 / 0.25),
+                0 0 calc(var(--size) * 0.22) oklch(0.7 0.18 35 / calc(var(--glow, 0) * 0.55));
+    will-change: transform;
+  }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%; transform: rotate(var(--rot, 0deg));
+    background:
+      repeating-conic-gradient(oklch(0.55 0.01 80 / 0.5) 0 0.6deg, transparent 0.6deg 3deg),
+      conic-gradient(from 20deg, oklch(0.93 0.01 80), oklch(0.7 0.01 80), oklch(0.96 0.01 80), oklch(0.62 0.01 80), oklch(0.9 0.01 80), oklch(0.72 0.01 80), oklch(0.93 0.01 80));
+  }
+  .ring::after { /* the notch you turn by */
+    content: ""; position: absolute; left: 50%; top: 3.2%; width: 2.6%; aspect-ratio: 1; margin-left: -1.3%; border-radius: 50%; background: var(--forest);
+  }
+  .face {
+    position: absolute; inset: 9%; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(circle at 35% 28%, oklch(0.34 0.03 160), oklch(0.17 0.02 160) 70%);
+    box-shadow: inset 0 4px 14px oklch(0 0 0 / 0.6);
+  }
+  .face svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(135deg); }
+  .face .track { fill: none; stroke: oklch(0.95 0.012 80 / 0.12); stroke-width: 3; stroke-linecap: round; }
+  .face .arc { fill: none; stroke: var(--ember); stroke-width: 3; stroke-linecap: round; }
+  .readout { position: relative; text-align: center; color: oklch(0.95 0.012 80 / var(--lit, 1)); }
+  .temp { display: block; font: 400 calc(var(--size) * 0.2)/1 Newsreader, Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+  .temp small { font-size: 0.4em; vertical-align: top; margin-left: 2px; }
+  .mode { display: block; margin-top: 6px; font-size: calc(var(--size) * 0.034); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+
+  .buy { padding: 14vh 6vw; display: flex; justify-content: space-between; align-items: end; gap: 40px; border-top: 1px solid oklch(0.27 0.05 160 / 0.15); }
+  .buy p { font: 400 clamp(28px, 3vw, 44px)/1.1 Newsreader, Georgia, serif; max-width: 22ch; letter-spacing: -0.02em; }
+  .buy a { flex: none; background: var(--forest); color: var(--paper); text-decoration: none; padding: 16px 26px; border-radius: 999px; }
+  footer { padding: 0 6vw 6vh; font-size: 14px; opacity: 0.6; }
+
+  @media (max-width: 760px) {
+    .tour { grid-template-columns: 1fr; }
+    .stick { height: 52svh; z-index: 1; background: var(--paper); }
+    .device { --size: 40svh; }
+    .blocks article { min-height: 70svh; padding: 0 6vw; align-content: start; }
+    .bar nav { display: none; } .buy { flex-direction: column; align-items: start; }
+  }
+</style>
+</head>
+<body>
+  <header class="bar"><strong>Burrow</strong><nav><a href="#">Thermostat</a><a href="#">Installers</a><a href="#">Support</a></nav></header>
+  <section class="intro">
+    <h1>A thermostat you turn, like a radio.</h1>
+    <p>Scroll down: the thermostat stays pinned while four features scroll past, and it turns, dims and glows to match each one.</p>
+  </section>
+
+  <section class="tour">
+    <div class="stick">
+      <div class="device" role="img" aria-label="The Burrow thermostat, a round dial with a metal ring and a dark glass face">
+        <div class="ring"></div>
+        <div class="face">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="75 100"/><circle class="arc" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="0 100"/></svg>
+          <div class="readout"><span class="temp">21.0<small>°</small></span><span class="mode">Heating</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="blocks">
+      <article><span class="n">01</span><h2>Turn the ring, feel each half degree.</h2><p>A weighted brass ring with a soft click at every 0.5°. No app to open, no menu to find at 6am with cold hands.</p></article>
+      <article><span class="n">02</span><h2>It notices the house is empty.</h2><p>When the last phone leaves, Burrow drops to 16° and dims its face. It warms back up as you turn into the street.</p></article>
+      <article><span class="n">03</span><h2>Eighteen degrees after eleven.</h2><p>Night mode learns when the lights go off and holds the bedrooms at 18°, which is what the NHS suggests for sleep.</p></article>
+      <article><span class="n">04</span><h2>Push the dial for an hour of boost.</h2><p>Press once and the boiler runs flat out for sixty minutes, then quietly goes back to your schedule.</p></article>
+    </div>
+  </section>
+
+  <section class="buy">
+    <p>£149, fits most UK combi and system boilers. Made in Kelham Island, Sheffield.</p>
+    <a href="#">Check your boiler</a>
+  </section>
+  <footer>Burrow Heating Ltd, Sheffield S3 8RY.</footer>
+
+<script>
+  // ponytail: one interpolated state per block plus easing, no animation library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tour = document.querySelector('.tour'), device = document.querySelector('.device'), ring = document.querySelector('.ring');
+  const arc = document.querySelector('.arc'), temp = document.querySelector('.temp'), mode = document.querySelector('.mode');
+  // one row per feature block: set point, arc fill (of 75), ring angle, scale, x/y drift, glow, face brightness
+  const states = [
+    { t: 21.0, arc: 47, rot: 0,    sc: 1,    tx: 0,  ty: 0,  glow: 0.35, lit: 1,    mode: 'Heating' },
+    { t: 16.0, arc: 18, rot: -140, sc: 0.84, tx: -3, ty: 4,  glow: 0,    lit: 0.35, mode: 'Away' },
+    { t: 18.0, arc: 30, rot: -70,  sc: 0.94, tx: 4,  ty: -2, glow: 0.12, lit: 0.6,  mode: 'Night' },
+    { t: 23.5, arc: 68, rot: 150,  sc: 1.1,  tx: 0,  ty: 0,  glow: 1,    lit: 1,    mode: 'Boost 60 min' },
+  ];
+  const keys = ['t', 'arc', 'rot', 'sc', 'tx', 'ty', 'glow', 'lit'];
+  const shown = { ...states[0] };
+  const blockH = () => tour.querySelector('article').offsetHeight;
+  function tick() {
+    const f = Math.min(states.length - 1, Math.max(0, -tour.getBoundingClientRect().top / blockH()));
+    const i = Math.min(states.length - 2, Math.floor(f)), u = f - i, e = u * u * (3 - 2 * u);
+    const a = states[i], b = states[i + 1];
+    keys.forEach((k, j) => {
+      const target = a[k] + (b[k] - a[k]) * e;
+      shown[k] = still ? target : shown[k] + (target - shown[k]) * (0.07 + j * 0.008);   // each property lags by a different amount
+    });
+    const s = device.style;
+    s.setProperty('--sc', shown.sc.toFixed(4));
+    s.setProperty('--tx', shown.tx.toFixed(2) + 'vw');
+    s.setProperty('--ty', shown.ty.toFixed(2) + 'vh');
+    s.setProperty('--glow', shown.glow.toFixed(3));
+    s.setProperty('--lit', (0.35 + shown.lit * 0.65).toFixed(3));
+    ring.style.setProperty('--rot', shown.rot.toFixed(2) + 'deg');
+    arc.setAttribute('stroke-dasharray', `${shown.arc.toFixed(2)} 100`);
+    temp.firstChild.nodeValue = (Math.round(shown.t * 2) / 2).toFixed(1);                // the dial clicks in half degrees
+    const m = states[Math.round(f)].mode;
+    if (mode.textContent !== m) mode.textContent = m;
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

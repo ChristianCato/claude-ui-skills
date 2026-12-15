@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizontal-scroll section</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Slate (hue 230) and Mist; Coral is slate's hue turned 165° and only marks where you are */
+  :root { --slate: oklch(0.24 0.035 230); --mist: oklch(0.94 0.012 230); --coral: oklch(0.72 0.15 35); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--slate); color: var(--mist); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  .intro { min-height: 90svh; padding: 10vh 6vw; display: grid; align-content: end; gap: 20px; }
+  .intro h1 { font: 400 clamp(56px, 9vw, 150px)/0.9 Anton, Impact, sans-serif; text-transform: uppercase; max-width: 11ch; }
+  .intro p { max-width: 46ch; opacity: 0.75; }
+
+  /* The wrapper's height is set by the script to 100svh + the track's overflow, so one scroll pixel moves the row one pixel */
+  .trail { position: relative; }
+  .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); padding: 6vh 0 7vh; }
+  .bar { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6vw 4vh; }
+  .bar h2 { font: 400 clamp(24px, 2.4vw, 36px)/1 Anton, Impact, sans-serif; text-transform: uppercase; }
+  .count { font: 400 clamp(28px, 3vw, 44px)/1 Anton, Impact, sans-serif; font-variant-numeric: tabular-nums; }
+  .count b { font-weight: 400; color: var(--coral); }
+  .count span { opacity: 0.45; }
+  .progress { position: absolute; left: 6vw; right: 6vw; bottom: 3.5vh; height: 2px; background: oklch(0.94 0.012 230 / 0.15); }
+  .progress i { display: block; height: 100%; background: var(--coral); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+
+  .track { display: flex; gap: 3vw; padding: 0 6vw; height: 100%; width: max-content; will-change: transform; }
+  .card { position: relative; width: min(62vw, 980px); height: 100%; border-radius: 6px; overflow: hidden; flex: none; }
+  .card:nth-child(even) { width: min(44vw, 700px); }
+  /* Image is wider than the card so it can slide inside it */
+  .card img { position: absolute; top: 0; left: -15%; width: 130%; height: 100%; object-fit: cover; transform: translateX(var(--x, 0)) scale(var(--z, 1)); will-change: transform; }
+  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, oklch(0.18 0.03 230 / 0.8)); }
+  .card .cap { position: absolute; z-index: 1; left: 32px; right: 32px; bottom: 28px; display: grid; gap: 6px; }
+  .cap small { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+  .cap strong { font: 400 clamp(32px, 3.6vw, 60px)/0.95 Anton, Impact, sans-serif; text-transform: uppercase; }
+  .cap span { max-width: 40ch; opacity: 0.85; font-size: 16px; }
+
+  .after { min-height: 80svh; padding: 14vh 6vw; display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-content: start; }
+  .after h2 { font: 400 clamp(40px, 5vw, 80px)/0.95 Anton, Impact, sans-serif; text-transform: uppercase; }
+  .after p { max-width: 44ch; opacity: 0.8; }
+  @media (max-width: 760px) { .card, .card:nth-child(even) { width: 80vw; } .after { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <h1>Skye Trail in six days.</h1>
+    <p>Scroll down. The section pins and the six stages slide past sideways, with each photo drifting inside its frame and a counter keeping your place.</p>
+  </section>
+
+  <section class="trail">
+    <div class="pin">
+      <div class="bar"><h2>Corrie Walking Co. · The stages</h2><p class="count"><b>01</b> <span>/ 06</span></p></div>
+      <div class="track">
+        <article class="card"><img src="https://picsum.photos/id/1051/1600/1000" alt="Still loch water with a wooden jetty"><div class="cap"><small>Day 1 · 18 km</small><strong>Broadford to Torrin</strong><span>An easy start along the shore, with the Red Cuillin on your right all afternoon.</span></div></article>
+        <article class="card"><img src="https://picsum.photos/id/1044/1200/1000" alt="A walker beside a rocky river in mist"><div class="cap"><small>Day 2 · 21 km</small><strong>Torrin to Elgol</strong><span>Across the Camasunary river at low tide. We check the times for you.</span></div></article>
+        <article class="card"><img src="https://picsum.photos/id/1039/1600/1000" alt="A waterfall dropping into a green gorge"><div class="cap"><small>Day 3 · 17 km</small><strong>Elgol to Sligachan</strong><span>The big day into Glen Sligachan, finishing at the hotel bar.</span></div></article>
+        <article class="card"><img src="https://picsum.photos/id/10/1200/1000" alt="Pine forest above a calm sea"><div class="cap"><small>Day 4 · 15 km</small><strong>Sligachan to Portree</strong><span>Forest tracks and a long view over the Sound of Raasay.</span></div></article>
+        <article class="card"><img src="https://picsum.photos/id/416/1600/1000" alt="Sunrise over hills and low cloud"><div class="cap"><small>Day 5 · 26 km</small><strong>The Trotternish Ridge</strong><span>Leave before six for the sunrise. The longest stage and the best one.</span></div></article>
+        <article class="card"><img src="https://picsum.photos/id/1018/1200/1000" alt="Green cliffs and a winding road at the Quiraing"><div class="cap"><small>Day 6 · 14 km</small><strong>Quiraing to Rubha Hunish</strong><span>Down past the Quiraing to the northern tip of Skye. Minibus back to Portree.</span></div></article>
+      </div>
+      <div class="progress"><i></i></div>
+    </div>
+  </section>
+
+  <section class="after">
+    <h2>£1,240 with bags carried.</h2>
+    <p>Departures every Saturday from May to September, groups of eight at most. The price covers six nights in guesthouses, breakfasts, bag transfers and a guide who has walked it more than forty times.</p>
+  </section>
+
+<script>
+  // ponytail: sticky + translateX with easing, no scroll library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const trail = document.querySelector('.trail'), pin = trail.querySelector('.pin'), track = trail.querySelector('.track');
+  const count = trail.querySelector('.count b'), bar = trail.querySelector('.progress');
+  const cards = [...track.children].map((el, i) => ({ el, img: el.querySelector('img'), x: 0, k: 0.07 + (i % 3) * 0.025 }));
+  let dist = 0, shown = 0;
+  function size() { dist = track.scrollWidth - innerWidth; trail.style.height = `${innerHeight + dist}px`; }
+  addEventListener('resize', size); size();
+  function tick() {
+    const p = Math.min(1, Math.max(0, -trail.getBoundingClientRect().top / dist));
+    shown = still ? p : shown + (p - shown) * 0.1;
+    track.style.transform = `translateX(${(-shown * dist).toFixed(1)}px)`;
+    bar.style.setProperty('--p', shown.toFixed(4));
+    let near = 0, best = Infinity;
+    for (const [i, c] of cards.entries()) {
+      const r = c.el.getBoundingClientRect();
+      const off = (r.left + r.width / 2 - innerWidth / 2) / innerWidth;       // -1 left of centre, +1 right
+      if (Math.abs(off) < best) { best = Math.abs(off); near = i; }
+      const target = Math.max(-1, Math.min(1, off));
+      c.x = still ? 0 : c.x + (target - c.x) * c.k;                           // images lag the card a little, each at its own rate
+      c.img.style.setProperty('--x', `${(-c.x * 11).toFixed(2)}%`);
+      c.img.style.setProperty('--z', (1 + Math.abs(c.x) * 0.08).toFixed(4));
+    }
+    const label = String(near + 1).padStart(2, '0');
+    if (count.textContent !== label) count.textContent = label;
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

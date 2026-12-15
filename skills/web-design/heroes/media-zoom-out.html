@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media-zoom-out hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Paper (light), Loch (dark blue-grey), Rowan (accent: Loch's hue 235 turned 153° to 28, rowan berries) */
+  :root { --paper: oklch(0.95 0.012 95); --loch: oklch(0.27 0.045 235); --rowan: oklch(0.6 0.17 28); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--loch); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; overflow-x: hidden; }
+
+  /* Tall wrapper, sticky stage: the first 70% of the scroll shrinks the photo, the rest lets you read */
+  .stage { height: 260svh; }
+  .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  /* Where the photo ends up. Invisible: the script reads its box and shrinks the photo into it */
+  .slot { position: absolute; right: 5vw; top: 14svh; width: 47vw; height: 74svh; }
+  .photo { position: absolute; z-index: 1; overflow: hidden; will-change: left, top, width, height; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; display: block; transform: scale(var(--z, 1.15)); }
+  .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, oklch(0.2 0.04 235 / 0.65)); opacity: var(--shade, 1); }
+  .opening { position: absolute; z-index: 2; left: 5vw; right: 5vw; bottom: 7vh; color: var(--paper); display: flex; justify-content: space-between; align-items: end; gap: 32px; opacity: var(--o, 1); transform: translateY(var(--oy, 0)); }
+  .opening strong { font: 400 clamp(40px, 6vw, 96px)/0.9 Newsreader, Georgia, serif; letter-spacing: -0.03em; }
+  .opening p { max-width: 34ch; font-size: 16px; }
+
+  .copy { position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); width: 38vw; }
+  .copy h1 { font: 400 clamp(46px, 6.2vw, 104px)/0.94 Newsreader, Georgia, serif; letter-spacing: -0.035em; }
+  .copy h1 span, .copy .rest { display: block; opacity: var(--o, 0); transform: translateX(var(--x, -30vw)); will-change: transform, opacity; }
+  .copy p { margin: 28px 0 32px; max-width: 36ch; opacity: 0.8; }
+  .copy a { display: inline-block; background: var(--rowan); color: oklch(0.98 0.01 95); text-decoration: none; padding: 15px 24px; border-radius: 999px; }
+  .copy small { display: block; margin-top: 14px; font-size: 14px; opacity: 0.6; }
+
+  .days { padding: 6vh 5vw 14vh; display: grid; grid-template-columns: 1fr 2fr; gap: 6vw; }
+  .days h2 { font: 400 clamp(32px, 3.4vw, 50px)/1 Newsreader, Georgia, serif; letter-spacing: -0.02em; }
+  .days ol { list-style: none; padding: 0; border-top: 1px solid oklch(0.27 0.045 235 / 0.15); }
+  .days li { display: grid; grid-template-columns: 6ch 1fr auto; gap: 24px; padding: 18px 0; border-bottom: 1px solid oklch(0.27 0.045 235 / 0.15); }
+  .days li span:first-child, .days li span:last-child { opacity: 0.6; font-variant-numeric: tabular-nums; }
+  footer { padding: 0 5vw 6vh; font-size: 14px; opacity: 0.6; }
+
+  @media (max-width: 760px) {
+    .slot { left: 5vw; right: 5vw; width: auto; top: 6svh; height: 40svh; }
+    .copy { top: auto; bottom: 6svh; transform: none; width: auto; right: 5vw; }
+    .opening { flex-direction: column; align-items: start; }
+    .days { grid-template-columns: 1fr; } .days li { grid-template-columns: 5ch 1fr; } .days li span:last-child { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+  <section class="stage">
+    <div class="pin">
+      <div class="slot" aria-hidden="true"></div>
+      <div class="photo"><img src="https://picsum.photos/id/1018/2000/1300" alt="Green ridges and cliffs above a valley under a grey sky"></div>
+      <div class="opening">
+        <strong>Ridgeline Skye</strong>
+        <p>Scroll down: the photo shrinks from full screen into a card in the page, and the headline slides in beside it.</p>
+      </div>
+      <div class="copy">
+        <h1><span>The ridge,</span><span>before</span><span>breakfast.</span></h1>
+        <div class="rest">
+          <p>Five days on the Trotternish ridge with a guide who grew up in Staffin. Groups of eight, bags carried, back to Portree every night.</p>
+          <a href="#">See September dates</a>
+          <small>From £1,240 per person, all meals included</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="days">
+    <h2>Five days, 68 km</h2>
+    <ol>
+      <li><span>Day 1</span><span>Portree to the Old Man of Storr, early start to beat the car park</span><span>11 km</span></li>
+      <li><span>Day 2</span><span>The Storr to Bealach na Leacaich along the ridge</span><span>16 km</span></li>
+      <li><span>Day 3</span><span>The Quiraing loop, lunch at the Table</span><span>9 km</span></li>
+      <li><span>Day 4</span><span>Flodigarry to Rubha Hunish and the northern cliffs</span><span>14 km</span></li>
+      <li><span>Day 5</span><span>Uig to Waternish by boat, then the coast path home</span><span>18 km</span></li>
+    </ol>
+  </section>
+  <footer>Ridgeline Skye, Wentworth Street, Portree IV51 9EJ. Photo: Unsplash via Picsum.</footer>
+
+<script>
+  // ponytail: plain scroll maths with easing; one element changes size each frame, cheap enough without a library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.querySelector('.stage'), pin = document.querySelector('.pin'), slot = document.querySelector('.slot');
+  const photo = document.querySelector('.photo'), img = photo.querySelector('img'), opening = document.querySelector('.opening');
+  const parts = [...document.querySelectorAll('.copy h1 span, .copy .rest')].map((el, i) => ({ el, from: 0.3 + i * 0.09, x: 0 }));
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const smooth = t => t * t * (3 - 2 * t);
+  let p = 0;
+  function tick() {
+    const t = clamp(-stage.getBoundingClientRect().top / (stage.offsetHeight - innerHeight));
+    p = still ? t : p + (t - p) * 0.08;
+    const e = smooth(clamp(p / 0.7));
+    const W = pin.clientWidth, H = pin.clientHeight;
+    const s = slot.getBoundingClientRect(), o = pin.getBoundingClientRect();
+    const box = { left: s.left - o.left, top: s.top - o.top, width: s.width, height: s.height };
+    photo.style.left = (box.left * e).toFixed(1) + 'px';
+    photo.style.top = (box.top * e).toFixed(1) + 'px';
+    photo.style.width = (W + (box.width - W) * e).toFixed(1) + 'px';
+    photo.style.height = (H + (box.height - H) * e).toFixed(1) + 'px';
+    photo.style.borderRadius = (e * 22).toFixed(1) + 'px';
+    photo.style.setProperty('--shade', (1 - e).toFixed(3));
+    img.style.setProperty('--z', (1.15 - e * 0.15).toFixed(4));            // the photo also zooms out inside its frame
+    opening.style.setProperty('--o', (1 - clamp(p / 0.2)).toFixed(3));
+    opening.style.setProperty('--oy', (-clamp(p / 0.2) * 6).toFixed(2) + 'vh');
+    for (const part of parts) {
+      const target = smooth(clamp((p - part.from) / 0.3));
+      part.x = still ? target : part.x + (target - part.x) * 0.12;
+      part.el.style.setProperty('--o', part.x.toFixed(3));
+      part.el.style.setProperty('--x', ((1 - part.x) * -24).toFixed(2) + 'vw');
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

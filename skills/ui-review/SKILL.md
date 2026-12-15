@@ -1,0 +1,131 @@
+---
+name: ui-review
+description: Run every Claude UI skill over a page, app or dashboard in the right order, score each area out of 100 before and after fixing, and produce one combined report plus a shareable HTML report card. Covers design (web-design or ui-dashboards), ui-polish, ui-copy, ui-responsive, ui-accessibility and ui-speed. Use when asked for a full UI review, to "review everything", get something ready to ship or share, score or audit a front-end, or when the user types /ui-review.
+---
+
+# UI review
+
+One command for the whole set. It runs each skill, fixes what it finds, and scores the page before and after, so you can see how far it's come and what to do next. Scores are a guide to where the effort should go, not a grade to chase; never make a change just to move a number.
+
+## How to run it
+
+1. **Work out what you're reviewing.** A marketing page, landing page or site uses `web-design` for the design pass. A dashboard, report, admin panel or internal tool uses `ui-dashboards`. Ask if it's genuinely unclear.
+2. **Score before changing anything.** Read the code, screenshot it at 390 px and 1440 px if a browser is available, and run Lighthouse once for performance and accessibility:
+   ```bash
+   npx lighthouse <url> --only-categories=performance,accessibility --form-factor=mobile --output=json --output-path=./.ui-review/lighthouse-before.json --chrome-flags="--headless=new"
+   ```
+   Then score every category using the rules below and keep the list of findings.
+3. **Run the skills in this order,** applying each one's fixes before moving on, because earlier passes change what later ones see:
+   1. Design: `web-design` or `ui-dashboards`
+   2. `ui-polish`
+   3. `ui-copy`
+   4. `ui-responsive`
+   5. `ui-accessibility`
+   6. `ui-speed` (last, because the other passes add and remove weight)
+4. **Score again** the same way, with a second Lighthouse run saved as `lighthouse-after.json`.
+5. **Write the report** in chat (format at the end) **and the HTML report card** (section 4).
+6. **Save the scores to history** (section 5).
+
+If the user only wants a score with no changes, do steps 1, 2 and 5, and fill only the `after` scores in the report.
+
+---
+
+## 1. How each category is scored
+
+Every category starts at 100. Each finding takes points off by severity:
+
+| Severity | Points | Examples |
+| --- | --- | --- |
+| **Blocker** | −15 | Something can't be used: a form that can't be submitted on mobile, a menu a keyboard can't open, text unreadable on its background, a page that shifts while someone taps |
+| **Major** | −8 | Clearly hurts the experience: no visual hierarchy, "Submit" on the main CTA, a hero photo cut off at 390 px, missing labels on inputs |
+| **Minor** | −3 | Noticeable to a careful eye: linear easing, Title Case buttons, a tap target slightly small, a font file not preloaded |
+| **Polish** | −1 | Small detail: nested radius off, a missing `tabular-nums`, an exit slower than its entrance |
+
+The floor is 0. Two categories use Lighthouse instead:
+- **Speed** is the Lighthouse mobile performance score.
+- **Accessibility** is the lower of the Lighthouse accessibility score and 100 minus the manual-check deductions, because Lighthouse can't see most keyboard and screen reader problems.
+
+**Overall** is the weighted average:
+
+| Category | Weight |
+| --- | --- |
+| Design (web-design or ui-dashboards) | 20 |
+| Polish | 20 |
+| Accessibility | 20 |
+| Copy | 15 |
+| Responsive | 15 |
+| Speed | 10 |
+
+Be honest and consistent. The same issue gets the same severity every time, and a score of 100 means you looked hard and found nothing, not that you didn't look.
+
+## 2. What the overall score means
+
+| Score | Verdict | Meaning |
+| --- | --- | --- |
+| 90–100 | **Ship it** | Ready to share. Remaining items are taste. |
+| 75–89 | **Nearly there** | Good, with a few things a client or user would notice. |
+| 60–74 | **Needs a pass** | Works, but looks or reads generated in places. |
+| Below 60 | **Not ready** | Something blocks use, or the page looks unfinished. |
+
+## 3. What to do next
+
+After the after-scores, list **the three fixes that would add the most points** to the overall score, with the points each is worth (severity points × the category weight ÷ 100, rounded up). These are the things left alone because they needed the owner's call, a new asset, or more time. This list is the point of the score: it tells whoever opens the report exactly where the next hour should go.
+
+## 4. The HTML report card
+
+Copy [`report-template.html`](report-template.html) from this skill's folder into the project as `.ui-review/report.html`. Replace the JSON inside `<script id="report-data" type="application/json">` with this review's data, keeping the same shape:
+
+```json
+{
+  "project": "Northline Apprenticeships",
+  "page": "Campaign landing page",
+  "url": "https://example.com/apprenticeships",
+  "date": "2026-12-15",
+  "kind": "web-design",
+  "before": { "design": 58, "polish": 52, "copy": 61, "responsive": 64, "accessibility": 71, "speed": 54 },
+  "after":  { "design": 88, "polish": 91, "copy": 93, "responsive": 92, "accessibility": 96, "speed": 93 },
+  "metrics": [ ["LCP", "4.8 s", "1.9 s"], ["CLS", "0.21", "0.02"], ["Page weight", "3.9 MB", "0.9 MB"] ],
+  "fixed": [ { "category": "speed", "text": "Hero JPEG 2.1 MB → AVIF 140 KB, fetchpriority high", "where": "Hero.tsx:14" } ],
+  "left":  [ { "text": "No parallax on the hero", "why": "Most traffic is mobile" } ],
+  "next":  [ { "category": "design", "text": "Replace the stock hero photo with the real product", "points": 4 } ],
+  "history": [ { "date": "2026-11-02", "overall": 57 } ]
+}
+```
+
+The template works out the overall score, verdict and changes from this data, so the numbers can't disagree with each other. Category keys are `design`, `polish`, `copy`, `responsive`, `accessibility` and `speed`; `kind` is `web-design` or `ui-dashboards`. Leave `before` out if there was no before pass. Open the file in a browser to check it before you hand it over, and tell the user where it is.
+
+## 5. History
+
+Keep `.ui-review/history.json` in the project: an array of `{ "date", "page", "overall", "scores" }`, one entry per review, newest last. Read it before writing the report card and pass the earlier entries for the same page in as `history`, so the card shows the trend. Add `.ui-review/lighthouse-*.json` to `.gitignore`; keep `history.json` and `report.html` if the team wants them in the repo.
+
+---
+
+## Report format in chat
+
+```
+## UI review: <page>
+
+**60 → 92 · Ship it** (57 at the last review on 2 November)
+
+| Area | Before | After |
+| --- | --- | --- |
+| Design | 58 | 88 |
+| Polish | 52 | 91 |
+| Copy | 61 | 93 |
+| Responsive | 64 | 92 |
+| Accessibility | 71 | 96 |
+| Speed | 54 | 93 |
+
+### Fixed
+Grouped by skill, one line each with file:line, as each skill's own format.
+
+### Left as is (with reason)
+- ...
+
+### Next three fixes
+1. +4 · Design · Replace the stock hero photo with the real product
+2. +3 · Accessibility · Add captions to the hero video
+3. +2 · Copy · Rewrite the three FAQ answers that start with "Great question"
+
+Report card: .ui-review/report.html
+```

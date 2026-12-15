@@ -6,19 +6,79 @@ I build a lot of things with Claude. They work, but for a long time every one of
 
 I kept fixing the same things by hand, so I wrote them down. These skills are that list, written as instructions Claude follows before it shows me anything. They get a page to a baseline I'm happy to put my name on. The parts that make it mine are still down to me.
 
-| Skill | Looks at | Rules |
-| --- | --- | --- |
-| [`ui-polish`](skills/ui-polish/SKILL.md) | How it looks and moves: motion, colour, type, spacing, layout | 7 sections |
-| [`ui-copy`](skills/ui-copy/SKILL.md) | What it says: headlines, buttons, forms, errors, empty states, tone | 10 sections |
-| [`web-design`](skills/web-design/SKILL.md) | What the page is: one huge subject, a real material, three colours, a footer worth reaching | 4 sections |
+**[See every demo live →](https://christiancato.github.io/claude-ui-skills/)**
 
-Each skill reads the code, lists every problem with its file and line, applies the fixes and reports back in a short list. Run them before you share anything. You can also load them at the start, so Claude builds to the rules instead of fixing them afterwards.
+## The skills
+
+| | Skill | What it does |
+| --- | --- | --- |
+| **Start here** | [`ui-review`](skills/ui-review/SKILL.md) | Runs everything below in order, scores each area out of 100 before and after, and writes a report card with the next three fixes |
+| Design | [`web-design`](skills/web-design/SKILL.md) | What a page is: one huge subject, a real material, three colours, type and images, and a library of working animated patterns |
+| Design | [`ui-dashboards`](skills/ui-dashboards/SKILL.md) | Dashboards and reports where the important number is obvious in five seconds |
+| Detail | [`ui-polish`](skills/ui-polish/SKILL.md) | How it looks and moves: motion, interaction laws, colour, type, spacing, layout and the AI tells |
+| Words | [`ui-copy`](skills/ui-copy/SKILL.md) | What it says: headlines, buttons, forms, errors, empty states, tone |
+| Checks | [`ui-responsive`](skills/ui-responsive/SKILL.md) | Phones as a first-class layout: thumbs, touch, viewport units, tables and charts on small screens |
+| Checks | [`ui-accessibility`](skills/ui-accessibility/SKILL.md) | WCAG 2.2 AA: contrast, keyboard, focus, forms, motion and target sizes, plus a ten-minute manual check |
+| Checks | [`ui-speed`](skills/ui-speed/SKILL.md) | Core Web Vitals measured with Lighthouse, then images, fonts, scripts and animation fixed, with the numbers before and after |
+
+Each skill reads the code, lists every problem with its file and line, applies the fixes and reports back in a short list. They load on their own when a request fits. Load the design ones at the start so Claude builds to the rules, then run `/ui-review` before you share anything.
+
+## ui-review: one command, a score and a report card
+
+<img src="assets/previews/report-card.png" alt="A UI review report card: overall score 92, Ship it, with six category scores showing before and after" width="100%">
+
+`/ui-review` works out whether you're looking at a website or a dashboard, runs the design pass and then polish, copy, responsive, accessibility and speed, fixing as it goes. Every area is scored out of 100 before and after. Findings cost points by how much they hurt (a blocker is 15, a polish detail is 1), speed comes straight from Lighthouse, and the overall score is a weighted average.
+
+The score is there to tell you where the next hour should go, so the report always ends with the three fixes that would add the most points. It also writes the HTML report card above into `.ui-review/report.html` and keeps a history, so you can see a page improve across reviews.
+
+| Overall | Verdict |
+| --- | --- |
+| 90–100 | Ship it |
+| 75–89 | Nearly there |
+| 60–74 | Needs a pass |
+| Below 60 | Not ready |
+
+## web-design
+
+<img src="assets/web-design-hero.svg" alt="A coffee hero with a huge copper can on a paper texture, next to its three colours and the 150 degree turn on the colour wheel that produced the accent" width="100%">
+
+The checks fix a page once it exists. This decides what the page is before any code gets written. Claude has to commit to four things first:
+
+- **A subject**, blown up past the edge of the frame. One person or one product, real, cropped with confidence.
+- **A material** for the background, like paper, concrete or frosted glass, picked from the subject's world. Flat fills and smooth gradients are out.
+- **Three colours.** A neutral and a colour, one dark and one light, for the background and the type. The accent comes from turning the colour at least 120° round the wheel, and it only goes on the subject, one word or the main button. The subject, texture and colour steps come from [a reel by @anthonyalxnder](https://www.instagram.com/reel/Df2ty9tSdaE/).
+- **A signature moment** from the demo library below, plus a type pairing and one image treatment for the whole page.
+
+### The demo library
+
+My first version of this skill described each effect in a sentence, and what came back was flat: letters that sat there, blurs that didn't blur anything. So every pattern now has a working page, one HTML file each with no libraries, that Claude copies and adapts. There are 26 of them, plus the dashboard and the report card. These are recordings of one from each shelf.
+
+<table>
+<tr>
+<td width="50%"><img src="assets/heroes/media-zoom-out.webp" alt="A full-screen photo of Skye shrinks into a rounded card as the headline slides in"><br><b>Heroes.</b> A subject that breaks the frame, kinetic type, a pinned product, a photo that zooms out into the layout, a split hero. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/heroes/">All 5 →</a></td>
+<td width="50%"><img src="assets/navigation/fullscreen-menu.webp" alt="A menu opens as a circle growing from the button, links rise in and photos follow the cursor"><br><b>Navigation.</b> Hide on scroll, a fullscreen menu, a gliding indicator, a bar that morphs into a pill. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/navigation/">All 4 →</a></td>
+</tr>
+<tr>
+<td><img src="assets/sections/stacking-cards.webp" alt="Course cards stick and stack, earlier ones shrinking and darkening"><br><b>Section transitions.</b> Colour that blends between sections, a sideways row, stacking cards, text that fills as you read, numbers that count up. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/sections/">All 5 →</a></td>
+<td><img src="assets/interactions/card-expand.webp" alt="A project card expands into its full detail view and shrinks back"><br><b>Micro-interactions.</b> A magnetic button, save with a drawn tick, a card that expands, a counting preloader, popovers and toasts. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/interactions/">All 5 →</a></td>
+</tr>
+<tr>
+<td><img src="assets/footers/stretching-letters.webp" alt="Each letter of BORING stretches down to a different length on a spring"><br><b>Footers.</b> Frosted glass, background reveal, stretching letters, parallax, blurred logo, staircase, hover letters. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/footers/">All 7 →</a></td>
+<td>The footers come from <a href="https://www.instagram.com/reel/DgtEFA2ItQ-/">a reel by @kopp</a>, who collects them from live sites on <a href="https://www.details.so/inspo">Details</a>. Everything here is my own build of an idea, not a copy of anyone's site, and every brand in the demos is made up.</td>
+</tr>
+</table>
+
+## ui-dashboards
+
+<img src="assets/previews/dashboard.png" alt="A recruitment campaign dashboard: a dark summary saying on track, five KPI tiles, a trend chart with an annotation, channel bars with the cheapest highlighted" width="100%">
+
+Most generated dashboards are a grid of identical cards with a chart in each and no point of view. This one starts from the three to five questions the dashboard answers and works down from there: the answer first, then four to six KPI tiles with a comparison each, then the trend, the breakdown and the detail. Chart titles state the finding ("Daily applications rose 39% after the ad refresh") rather than naming the chart, grey carries the context and one colour carries the point. The example above is [a working page](skills/ui-dashboards/example.html) where every number comes from one dataset, so the tiles, charts and table can't disagree.
 
 ## ui-polish
 
 <img src="assets/polish-before-after.svg" alt="A cluttered pricing card with a glow, borders and a tiny button, next to a clean version with one large call to action" width="100%">
 
-It starts with the giveaways (glows, borders on everything, redundant eyebrows), then works through the details that make an interface feel considered:
+It starts with the giveaways (glows, borders on everything, redundant eyebrows, three identical cards with emoji icons), then works through the details that make an interface feel considered:
 
 - Popovers open in 150 to 250 ms and close faster than they open
 - List rows stagger about 50 ms apart
@@ -26,95 +86,20 @@ It starts with the giveaways (glows, borders on everything, redundant eyebrows),
 - Neutrals carry a slight tint instead of pure grey
 - The inner radius equals the outer radius minus the padding
 - Numbers in tables right-align with tabular figures
-- Everything respects `prefers-reduced-motion`
-
-<details>
-<summary>All seven sections</summary>
-
-1. Remove the AI tells
-2. Interaction laws: Fitts, Hick, the Doherty threshold, frequency of use
-3. Motion: feedback, timing, character, expressive extras
-4. Colour: OKLCH, tinted neutrals, alpha borders, dark mode
-5. Typography: alignment, weight, line-height, baselines, case
-6. Spacing and layout: nested radii, button padding, layered shadows, `dvh`
-7. Forms, copy and CTAs
-
-</details>
 
 ## ui-copy
 
 <img src="assets/copy-before-after.svg" alt="Five strings rewritten: headline, button, error, empty state and confirmation" width="100%">
 
-It cuts the hype words first ("seamless", "unlock", "elevate", "leverage" and about fifteen more). Then it fixes what's left so every line helps someone do or decide something:
+It cuts the hype words first ("seamless", "unlock", "elevate", "leverage" and about fifteen more), then the rhythm tells: balanced couplets, caption fragments, endings that sum up. Then it fixes what's left so every line helps someone do or decide something. Buttons say what happens, errors say how to fix it, empty states give you a way out, and confirmations name the outcome.
 
-- Buttons say what happens: "Create account", not "Submit"
-- A dialog titled "Delete project?" has a button that says "Delete project"
-- Errors say what went wrong and how to fix it, without blaming anyone
-- Every empty state tells you what goes there and gives you a way to fill it
-- Confirmations name the outcome: "Invoice sent to Acme Ltd", not "Success!"
-- It keeps to British or American spelling, whichever the project already uses
+## The checks: responsive, accessibility, speed
 
-<details>
-<summary>All ten sections</summary>
+These are the ones people skip because nothing looks wrong on a laptop.
 
-1. Remove the AI tells
-2. Principles
-3. Headlines and structure
-4. Buttons and CTAs
-5. Forms
-6. Errors, warnings and validation
-7. Confirmations and feedback
-8. Empty states and onboarding
-9. Navigation, labels and small text
-10. Tone
-
-</details>
-
-## web-design
-
-<img src="assets/web-design-hero.svg" alt="A coffee hero with a huge copper can on a paper texture, next to its three colours and the 150 degree turn on the colour wheel that produced the accent" width="100%">
-
-The other two fix a page once it exists. This one decides what the page is before any code gets written. Claude has to commit to four things first:
-
-- **A subject**, blown up past the edge of the frame. One person or one product, real, cropped with confidence.
-- **A material** for the background, like paper, concrete or frosted glass, picked from the subject's world. Flat fills and smooth gradients are out.
-- **Three colours.** A neutral and a colour, one dark and one light, for the background and the type. The accent comes from turning the colour at least 120° round the wheel, and it only goes on the subject, one word or the main button. The subject, texture and colour steps come from <a href="https://www.instagram.com/reel/Df2ty9tSdaE/">a reel by @anthonyalxnder</a>.
-- **An ending.** One of seven footers, each built and working, which Claude copies and adapts instead of writing from a description.
-
-<details>
-<summary>All four sections</summary>
-
-1. Make the subject huge
-2. Physical textures over digital backgrounds
-3. Pick three distinct colours
-4. Give the page an ending: the footer
-
-</details>
-
-### Seven footers
-
-My first version of this skill described each footer in a sentence, and what came back was flat: letters that sat there, blurs that didn't blur anything. So every pattern now has a working page in [`skills/web-design/footers`](skills/web-design/footers), one HTML file each with no libraries. These are recordings of them.
-
-**[Scroll through them live →](https://christiancato.github.io/claude-ui-skills/skills/web-design/footers/)**
-
-<table>
-<tr>
-<td width="50%"><img src="assets/footers/frosted-glass.gif" alt="Frosted-glass footer: an orange call-to-action button shrinks, then a frosted footer slides over it"><br><b>Frosted glass.</b> The call to action shrinks, then the footer slides over it.</td>
-<td width="50%"><img src="assets/footers/background-reveal.gif" alt="Background-reveal footer: a forest photo fades in, the headline turns white and a dark footer rises"><br><b>Background reveal.</b> The photo fades in, the text turns white, the footer rises.</td>
-</tr>
-<tr>
-<td><img src="assets/footers/stretching-letters.gif" alt="Stretching-letters footer: each letter of BORING stretches down to a different length"><br><b>Stretching letters.</b> Each letter stretches to its own length, on a spring.</td>
-<td><img src="assets/footers/parallax-reveal.gif" alt="Parallax footer: a green footer comes out from under a green delivery truck"><br><b>Parallax reveal.</b> The footer comes out from under the truck.</td>
-</tr>
-<tr>
-<td><img src="assets/footers/blurred-logo.gif" alt="Blurred-logo footer: a huge coral logo rises, half of it frosted by the footer"><br><b>Blurred logo.</b> The footer frosts the half of the logo it covers.</td>
-<td><img src="assets/footers/staircase.gif" alt="Staircase footer: navy bars slide in from both sides and form steps"><br><b>Staircase.</b> Bars slide in from both sides and lock into steps.</td>
-</tr>
-<tr>
-<td><img src="assets/footers/hover-letters.gif" alt="Hover-letters footer: each letter of ZENA opens into a photo under the cursor"><br><b>Hover letters.</b> Each letter opens into a photo under the cursor.</td>
-<td>The seven patterns come from <a href="https://www.instagram.com/reel/DgtEFA2ItQ-/">a reel by @kopp</a>, who collects footers from live sites on <a href="https://www.details.so/inspo">Details</a>. These versions are my own builds of the idea, not copies of those sites.</td>
-</tr>
-</table>
+- **ui-responsive** checks at 360, 390, 768, 1024, 1280 and 1440 px. Thumbs, 44 px targets, hover effects that need a tap equivalent, `svh` instead of `100vh`, and tables and charts that get simpler on a phone rather than smaller.
+- **ui-accessibility** works to WCAG 2.2 AA, including the 2.2 additions people miss: focus not hidden under sticky headers, 24 px minimum targets, no re-entering information, and logins that allow paste. Automated tools catch about a third of problems, so it ends with a ten-minute manual check.
+- **ui-speed** measures first with Lighthouse on a throttled phone, fixes the biggest win (usually a hero image or a third-party script), and measures again. It also covers keeping animation on `transform` and `opacity`, because a beautiful effect that stutters looks cheap.
 
 ## Install
 
@@ -140,45 +125,32 @@ Restart Claude Code afterwards so it picks them up.
 
 You don't have to name the skills. Claude loads them when a request fits:
 
-> Polish the pricing page
+> Design a landing page for my coffee roastery
+
+> Build a dashboard for this campaign data
 
 > Review the copy on the signup flow
 
-> Design a landing page for my coffee roastery
-
-Or call them directly with `/web-design`, `/ui-polish` and `/ui-copy`.
-
-A review comes back in this shape, so you can check every change:
-
-```
-## UI polish review: Pricing page
-
-### Fixed
-- [Motion] Dropdown 400ms → 200ms, exit 140ms (Menu.tsx:42)
-- [Colour] Neutrals moved to blue-tinted OKLCH scale (globals.css:10)
-- [AI tells] Removed glow blob behind hero card (Hero.tsx:18)
-
-### Left as is (with reason)
-- Hero has no parallax: page is mostly mobile traffic.
-
-### Worth considering
-- The plan names differ between the pricing page and checkout.
-```
+Or call one by name, like `/web-design` or `/ui-polish`. For the whole set, scored, use `/ui-review`.
 
 ## Make them yours
 
-Each skill is one Markdown file. Every rule is a default, and the skills tell Claude it can break one when there's a clear reason. If your team has its own spacing scale, banned words or tone of voice, edit the matching `SKILL.md` in `skills/` and the next review follows your rules.
+Each skill is one Markdown file. Every rule is a default, and the skills tell Claude it can break one when there's a clear reason. If your team has its own spacing scale, banned words or tone of voice, edit the matching `SKILL.md` and the next review follows your rules.
 
 ```
 claude-ui-skills/
-├── .claude-plugin/
-│   ├── plugin.json
-│   └── marketplace.json
 ├── skills/
-│   ├── web-design/SKILL.md
-│   ├── ui-polish/SKILL.md
-│   └── ui-copy/SKILL.md
-└── assets/            images for this page
+│   ├── ui-review/          SKILL.md, report-template.html
+│   ├── web-design/         SKILL.md, plus heroes/ navigation/ sections/ interactions/ footers/
+│   ├── ui-dashboards/      SKILL.md, example.html
+│   ├── ui-polish/          SKILL.md
+│   ├── ui-copy/            SKILL.md
+│   ├── ui-responsive/      SKILL.md
+│   ├── ui-accessibility/   SKILL.md
+│   └── ui-speed/           SKILL.md
+├── index.html              the gallery at christiancato.github.io/claude-ui-skills
+├── assets/                 images and recordings for this page
+└── .claude-plugin/         plugin and marketplace manifests
 ```
 
 ---

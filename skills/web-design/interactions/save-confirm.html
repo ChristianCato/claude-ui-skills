@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Save and copy confirmations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Paper, Plum, and Green (plum's hue 330 turned 175° round the wheel) */
+  :root { --paper: oklch(0.965 0.008 330); --plum: oklch(0.3 0.08 330); --green: oklch(0.66 0.15 155); --muted: oklch(0.47 0.04 330); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--plum); font: 400 17px/1.55 "Hanken Grotesk", system-ui, sans-serif; padding: 10vh 6vw; min-height: 100svh; display: grid; align-content: center; }
+  .wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 6vw; max-width: 1180px; }
+  h1 { font: 400 clamp(40px, 5vw, 72px)/1 Newsreader, Georgia, serif; letter-spacing: -0.03em; max-width: 10ch; }
+  .lede { max-width: 36ch; margin-top: 20px; color: var(--muted); }
+
+  form { display: grid; gap: 22px; padding: 36px; border-radius: 22px; background: oklch(0.99 0.004 330);
+         box-shadow: 0 1px 2px oklch(0.3 0.08 330 / 0.06), 0 12px 32px -12px oklch(0.3 0.08 330 / 0.18); }
+  form h2 { font: 600 20px/1.2 "Hanken Grotesk", sans-serif; letter-spacing: -0.01em; }
+  label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+  input, select { font: inherit; font-size: 16px; color: inherit; padding: 11px 14px; border-radius: 10px;
+                  border: 1px solid oklch(0.3 0.08 330 / 0.18); background: var(--paper); }
+  input:focus-visible, select:focus-visible { outline: 2px solid var(--plum); outline-offset: 1px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .actions { display: flex; align-items: center; gap: 16px; margin-top: 6px; }
+  .note { font-size: 14px; color: var(--muted); }
+
+  /* One button, three faces stacked and centred on top of each other. JS animates the width between them */
+  .save {
+    position: relative; display: inline-block; height: 52px; padding: 0 26px; border: 0; border-radius: 999px;
+    font: 600 17px/1 "Hanken Grotesk", sans-serif; color: var(--paper); background: var(--plum); cursor: pointer; overflow: hidden;
+    transition: width 0.42s cubic-bezier(0.3, 1.25, 0.4, 1), padding 0.42s cubic-bezier(0.3, 1.25, 0.4, 1), background-color 0.3s ease-out;
+  }
+  .save > span { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+                 transition: opacity 0.2s ease-out, filter 0.2s ease-out, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+  .save .idle { position: static; } /* the idle face gives the button its height and width before JS runs */
+  .save:not([data-state="idle"]) .idle,
+  .save:not([data-state="busy"]) .busy,
+  .save:not([data-state="done"]) .done { opacity: 0; filter: blur(4px); transform: scale(0.85); }
+  .save[data-state="busy"] { padding: 0; cursor: progress; }
+  .save[data-state="done"] { background: var(--green); color: var(--plum); animation: pulse 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 0.18s; }
+  .save:focus-visible, .copy:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+  .busy svg { width: 22px; height: 22px; animation: spin 0.7s linear infinite; }
+  .tick { width: 20px; height: 20px; }
+  .tick path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset 0.35s cubic-bezier(0.65, 0, 0.35, 1); }
+  .save[data-state="done"] .tick path { stroke-dashoffset: 0; transition-delay: 0.16s; }
+  @keyframes pulse { 40% { transform: scale(1.08); } }
+  @keyframes spin { to { transform: rotate(1turn); } }
+
+  .share { margin-top: 8vh; display: flex; align-items: center; gap: 16px; padding: 18px 18px 18px 22px; border-radius: 16px;
+           background: oklch(0.3 0.08 330 / 0.06); max-width: 520px; }
+  .share code { flex: 1; font: 15px/1.3 ui-monospace, Consolas, monospace; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copy { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+          font: 500 15px/1 "Hanken Grotesk", sans-serif; color: var(--plum); background: var(--paper); border: 1px solid oklch(0.3 0.08 330 / 0.18); }
+  .copy:hover { background: oklch(0.99 0.004 330); }
+  /* Icons and words share a cell each and crossfade through a blur, so the swap reads as a morph */
+  .swap { display: inline-grid; }
+  .swap > * { grid-area: 1 / 1; transition: opacity 0.22s ease-out, filter 0.22s ease-out, transform 0.22s ease-out; }
+  .swap svg { width: 18px; height: 18px; }
+  .copy .b, .copy.ok .a { opacity: 0; filter: blur(4px); transform: scale(0.6); }
+  .copy.ok .b { opacity: 1; filter: none; transform: none; }
+  .copy.ok .b svg { color: var(--green); }
+  .copy .label .b, .copy.ok .label .a { transform: translateY(6px); }
+  .copy.ok .label .b { transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+    .save[data-state="busy"] .busy svg { animation: spin 1.6s linear infinite !important; } /* a spinner still has to say "working" */
+  }
+  @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1>Your Ledger profile</h1>
+      <p class="lede">Press "Save changes". The button shrinks to a spinner, then grows into a green "Saved" with a tick that draws itself. Then try "Copy link" below.</p>
+      <div class="share">
+        <code>ledger.club/joinme/marta-k</code>
+        <button class="copy" type="button">
+          <span class="swap icon" aria-hidden="true">
+            <svg class="a" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M13 7V5.5A2.5 2.5 0 0 0 10.5 3h-5A2.5 2.5 0 0 0 3 5.5v5A2.5 2.5 0 0 0 5.5 13H7"/></svg>
+            <svg class="b" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>
+          </span>
+          <span class="swap label"><span class="a">Copy link</span><span class="b">Copied</span></span>
+        </button>
+      </div>
+    </div>
+
+    <form>
+      <h2>Reading profile</h2>
+      <div class="row">
+        <label>Display name<input value="Marta Kowalczyk" autocomplete="name"></label>
+        <label>Email<input type="email" value="marta.k@ledger.club" autocomplete="email"></label>
+      </div>
+      <label>Book club<select><option>Thursday Night Fiction, Leeds</option><option>Slow Readers, Headingley</option></select></label>
+      <div class="row">
+        <label>Books this year<input type="number" value="24" min="1" max="365"></label>
+        <label>Reminder email<select><option>Sunday morning</option><option>Friday evening</option><option>Never</option></select></label>
+      </div>
+      <div class="actions">
+        <button class="save" type="submit" data-state="idle">
+          <span class="idle">Save changes</span>
+          <span class="busy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9" opacity="0.25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg></span>
+          <span class="done" aria-hidden="true"><svg class="tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Saved</span>
+        </button>
+        <span class="note" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </div>
+
+<script>
+  // ponytail: CSS does the morphing; JS only sets the state and the pixel width (width: auto can't transition everywhere yet)
+  const form = document.querySelector('form'), save = form.querySelector('.save'), status = form.querySelector('.note');
+  const PAD = 52;                                          // 26px each side, matches the CSS
+  const widthOf = state => state === 'busy' ? save.offsetHeight : save.querySelector('.' + state).scrollWidth + PAD;
+  const set = state => { save.dataset.state = state; save.style.width = widthOf(state) + 'px'; };
+  addEventListener('load', () => save.style.width = widthOf('idle') + 'px');   // fonts are in, so the measure is right
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (save.dataset.state !== 'idle') return;
+    set('busy'); save.setAttribute('aria-busy', 'true'); status.textContent = 'Saving…';
+    await new Promise(r => setTimeout(r, 1300));           // stand-in for the real request
+    set('done'); save.removeAttribute('aria-busy'); status.textContent = 'Saved just now';
+    await new Promise(r => setTimeout(r, 1800));
+    set('idle');
+  });
+
+  const copy = document.querySelector('.copy');
+  let undo;
+  copy.addEventListener('click', () => {
+    // demo: show the state even if the browser blocks clipboard access
+    navigator.clipboard?.writeText('https://' + document.querySelector('.share code').textContent).catch(() => {});
+    copy.classList.add('ok'); clearTimeout(undo);
+    undo = setTimeout(() => copy.classList.remove('ok'), 1600);
+  });
+</script>
+</body>
+</html>

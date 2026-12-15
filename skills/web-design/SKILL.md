@@ -1,6 +1,6 @@
 ---
 name: web-design
-description: Art direction for landing pages and marketing websites built with Claude, so they look designed rather than generated. Covers the hero (one huge subject), physical textures instead of flat digital backgrounds, a three-colour palette with a rotated accent, and footers that end the page with a memorable scroll or hover moment. Use when designing, building or redesigning a landing page, homepage, portfolio or marketing site, alongside ui-polish for the details and ui-copy for the words.
+description: Art direction for landing pages and marketing websites built with Claude, so they look designed rather than generated. Covers the hero (one huge subject), physical textures instead of flat digital backgrounds, a three-colour palette with a rotated accent, type pairing and image treatment, plus a library of working, animated references for heroes, navigation, section transitions, micro-interactions and footers. Use when designing, building or redesigning a landing page, homepage, portfolio or marketing site, alongside ui-polish for the details and ui-copy for the words.
 ---
 
 # Web design
@@ -13,7 +13,7 @@ A landing page gets a few seconds. It should have one clear subject, a surface t
 1. The subject (section 1)
 2. The material (section 2)
 3. The three colours, by name and value (section 3)
-4. The signature moment: which footer pattern, or one hero interaction (section 4)
+4. The signature moment, from the demo library (sections 4 and 5)
 
 Then build, then run `ui-polish` and `ui-copy` over the result.
 
@@ -81,10 +81,52 @@ Most sites end with a grey block of links. The footer is the last thing people s
 - **Make it big enough to notice.** Wordmarks at 20 to 35vw, stretches of 1.5 to 3 times, blurs of 24 to 30px. Subtle versions of these patterns just look broken.
 
 Rules for all of them:
-- **One effect per page.** Two signature moments cancel out.
+- **One signature moment per page.** Two big effects cancel out. Navigation, section transitions and micro-interactions (section 5) support it and stay quieter.
 - **Performance:** `backdrop-filter` and large blurs are expensive. Keep the blurred area small, avoid stacking blurs, and test on a mid-range phone.
 - **Reduced motion:** show the end state with no movement.
 - **The footer still works as a footer.** Links readable, tappable (44px targets), and in a sensible order with keyboard focus visible.
+
+## 5. The rest of the page: the demo library
+
+Footers are one shelf of a bigger library. Every folder below sits next to this skill and holds working, single-file references built to the same standard, plus an `index.html` listing them. The same rule applies: **read the reference, copy its structure and script, then adapt.** Pick at most one hero effect, and keep the others in a supporting role.
+
+| Folder | Use it for | What's in it |
+| --- | --- | --- |
+| [`heroes/`](heroes/) | The first screen: the subject and the headline | A subject that breaks the frame and tilts with the cursor, kinetic type, a product pinned while features scroll past, a photo that zooms out into the layout, a split hero moving in opposite directions |
+| [`navigation/`](navigation/) | Getting around without the nav taking over | A bar that hides on scroll down and returns on scroll up, a fullscreen menu with a circular reveal, an indicator that glides between items, a full-width bar that morphs into a floating pill |
+| [`sections/`](sections/) | Moving between sections so the page flows | Background colour that blends between sections, a pinned sideways-scrolling row, cards that stack, a statement that fills in as you read, numbers that count up with a chart that draws in |
+| [`interactions/`](interactions/) | Small moments that make it feel expensive | A magnetic button, save with loading and a drawn tick, a card that expands into its detail view, a counting preloader with a curtain wipe, popovers and stacking toasts |
+| [`footers/`](footers/) | The ending (section 4) | Seven footers |
+
+Choosing:
+- **Marketing site or portfolio:** one hero effect, a quiet nav (hide-on-scroll or morphing pill), one or two section transitions, and one footer. That's plenty.
+- **Landing page with one job:** a strong static hero with the subject huge, a magnetic or simply large CTA, no preloader, no fullscreen menu. Speed matters more than spectacle here.
+- **Product or app:** the interactions folder is the one that matters. Save, expand, popover and toast are what people touch every day, so keep them fast (ui-polish section 2, frequency of use).
+- **Never a preloader** on a page that loads in under a second. It's a delay dressed up as an effect.
+
+## 6. Type and images
+
+The fastest way to look generated is the default font and a stock photo.
+
+**Type.** One display face and one text face, chosen for the subject, with a clear contrast between them (serif and sans, or condensed and wide). Some pairings that work, all free on Google Fonts:
+
+| Display | Text | Feels |
+| --- | --- | --- |
+| Newsreader | Hanken Grotesk | Editorial, calm, considered |
+| Anton | Hanken Grotesk | Loud, poster, confident |
+| Bricolage Grotesque | Newsreader | Characterful, a bit playful |
+| Libre Caslon Text | Work Sans | Traditional, trustworthy |
+| IBM Plex Serif | IBM Plex Sans (+ Plex Mono) | Technical, precise; good for dashboards |
+
+- **Avoid as defaults:** Inter, Space Grotesk, Poppins and Montserrat for display. They're fine faces; they're also what every generated page uses.
+- **Load only the weights you use**, and set a type scale of five to seven sizes with clear jumps between them.
+- **Display sizes are big:** hero headlines between 64 and 140 px on desktop with tight line-height (0.9 to 1.05) and slight negative letter-spacing.
+
+**Images.** One treatment across the whole page, so photos from different sources look like they belong together:
+- **Real over stock:** the actual product, the actual team, the actual place. Handshakes, people pointing at laptops and generic offices are worse than no photo.
+- **No AI-generated people** standing in for real customers, staff or candidates. People notice, and it reads as a lie.
+- **Pick one treatment:** a consistent crop and light, a duotone in the page's colours, a grain overlay, or cut-outs on the page colour. Apply it to every image.
+- **Image colour belongs to the palette.** Sample the footer or section colour from the photo next to it (the parallax footer does this), or grade the photos towards the palette.
 
 ---
 

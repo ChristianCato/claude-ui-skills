@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fullscreen menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Milk (neutral, light), Roast (brown, dark), Teal (accent, Roast's hue turned 150°) */
+  :root { --milk: oklch(0.95 0.015 75); --roast: oklch(0.22 0.035 50); --teal: oklch(0.76 0.12 200); }
+  * { box-sizing: border-box; margin: 0; }
+  html.locked { overflow: hidden; }
+  body { background: var(--milk); color: var(--roast); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+
+  header { position: fixed; z-index: 30; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 24px 5vw; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  .logo { font: 400 26px/1 Newsreader, Georgia, serif; letter-spacing: -0.02em; color: var(--roast); text-decoration: none; transition: color 0.3s; }
+  .open .logo { color: var(--milk); transition-delay: 0.15s; }
+
+  /* The button stays above the menu so it can close it; its two bars rotate into a cross */
+  .toggle {
+    display: inline-flex; align-items: center; gap: 14px; height: 52px; padding: 0 22px 0 24px; border: 0; border-radius: 999px;
+    background: var(--roast); color: var(--milk); font: 500 16px/1 "Hanken Grotesk", sans-serif; cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+  }
+  .toggle:focus-visible, .menu a:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+  .open .toggle { background: var(--milk); color: var(--roast); }
+  .label { display: grid; overflow: hidden; height: 1.2em; }
+  .label span { grid-area: 1 / 1; line-height: 1.2; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .label span + span { transform: translateY(110%); }
+  .open .label span:first-child { transform: translateY(-110%); }
+  .open .label span + span { transform: none; }
+  .bars { position: relative; width: 22px; height: 12px; }
+  .bars i { position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), width 0.3s; }
+  .bars i:first-child { top: 0; }
+  .bars i:last-child { bottom: 0; width: 15px; left: auto; }
+  .open .bars i:first-child { transform: translateY(5px) rotate(45deg); }
+  .open .bars i:last-child { width: 22px; transform: translateY(-5px) rotate(-45deg); }
+
+  /* Circle grows from the button's centre (--cx, --cy are set from the button's position) */
+  .menu {
+    position: fixed; z-index: 20; inset: 0; background: var(--roast); color: var(--milk);
+    clip-path: circle(0 at var(--cx, 90%) var(--cy, 50px));
+    transition: clip-path 0.4s cubic-bezier(0.55, 0, 0.9, 0.4) 0.08s;   /* closing: quick, ease-in */
+    display: grid; grid-template-rows: 1fr auto; align-items: center; padding: 120px 5vw 6vh; gap: 4vh;
+  }
+  .open .menu { clip-path: circle(var(--r, 150vmax) at var(--cx, 90%) var(--cy, 50px)); transition: clip-path 0.75s cubic-bezier(0.2, 0.8, 0.15, 1); }
+  .menu ul { list-style: none; padding: 0; }
+  .menu li { overflow: hidden; }                 /* the mask each link rises through */
+  .menu a {
+    display: flex; align-items: baseline; gap: 24px; padding: 4px 0; color: inherit; text-decoration: none;
+    transform: translateY(105%) rotate(4deg); transform-origin: 0 100%; opacity: 0;
+    transition: transform 0.2s ease-in, opacity 0.15s ease-in, color 0.2s;
+  }
+  .open .menu a {
+    transform: none; opacity: 1;
+    transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.4s, color 0.2s;
+    transition-delay: calc(0.22s + var(--i) * 0.05s);
+  }
+  .menu .word { font: 400 clamp(44px, 6.4vw, 100px)/1.04 Newsreader, Georgia, serif; letter-spacing: -0.03em; }
+  .menu small { font-size: 15px; white-space: nowrap; color: oklch(0.95 0.015 75 / 0.55); }
+  .menu ul:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { color: oklch(0.95 0.015 75 / 0.35); }
+  .menu ul a:hover, .menu ul a:focus-visible { color: var(--milk); }
+  .menu ul a:hover .word, .menu ul a:focus-visible .word { font-style: italic; }
+  .side { display: flex; flex-wrap: wrap; gap: 8px 40px; font-size: 15px; color: oklch(0.95 0.015 75 / 0.7); }
+  .side a { color: inherit; }
+  .side { opacity: 0; transition: opacity 0.15s; }
+  .open .side { opacity: 1; transition: opacity 0.6s 0.55s; }
+
+  /* One frame that follows the pointer; each link's photo sits inside it and wipes in when picked */
+  .preview { position: absolute; left: 62%; top: 0; width: min(26vw, 360px); aspect-ratio: 4 / 5; pointer-events: none; border-radius: 6px; overflow: hidden;
+    transform: translate3d(0, var(--py, 40vh), 0) rotate(var(--pr, 0deg)) scale(var(--ps, 0.9)); opacity: var(--po, 0); }
+  .preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transform: scale(1.15); transition: clip-path 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .preview img.on { clip-path: inset(0); transform: none; z-index: 1; }
+
+  main { padding: 0 5vw; }
+  .hero { min-height: 100svh; display: grid; grid-template-columns: 1.2fr 1fr; align-items: end; gap: 5vw; padding: 140px 0 8vh; }
+  .hero h1 { font: 400 clamp(52px, 8.4vw, 136px)/0.92 Newsreader, Georgia, serif; letter-spacing: -0.04em; max-width: 9ch; }
+  .hero p { max-width: 40ch; margin-top: 28px; }
+  .hero img { width: 100%; height: 72svh; object-fit: cover; border-radius: 6px; }
+  .beans { padding: 12vh 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; border-top: 1px solid oklch(0.22 0.035 50 / 0.15); }
+  .beans h2 { font: 400 32px/1.1 Newsreader, Georgia, serif; margin-bottom: 8px; }
+  .beans p { color: oklch(0.42 0.03 50); }
+  @media (max-width: 760px) {
+    .hero, .beans { grid-template-columns: 1fr; }
+    .preview, .menu small { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, .menu, .open .menu, .open .menu a { transition-duration: 0s !important; transition-delay: 0s !important; } }
+</style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="#">Harbourside Roast</a>
+    <button class="toggle" aria-expanded="false" aria-controls="menu">
+      <span class="label"><span>Menu</span><span aria-hidden="true">Close</span></span>
+      <span class="bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </header>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" inert>
+    <ul>
+      <li><a href="#" style="--i:0" data-img="0"><span class="word">Coffee</span><small>14 single origins</small></a></li>
+      <li><a href="#" style="--i:1" data-img="1"><span class="word">Subscriptions</span><small>From £9 a fortnight</small></a></li>
+      <li><a href="#" style="--i:2" data-img="2"><span class="word">Brew kit</span><small>Grinders, kettles, filters</small></a></li>
+      <li><a href="#" style="--i:3" data-img="3"><span class="word">Our cafés</span><small>Wapping Wharf and Gloucester Road</small></a></li>
+      <li><a href="#" style="--i:4" data-img="4"><span class="word">Wholesale</span><small>For cafés and offices</small></a></li>
+    </ul>
+    <div class="side">
+      <span>Roastery open Saturdays, 9 till 1</span>
+      <span>Unit 4, Cumberland Road, Bristol BS1 6UX</span>
+      <a href="#">hello@harbourside.coffee</a>
+    </div>
+    <div class="preview" aria-hidden="true">
+      <img src="https://picsum.photos/id/766/720/900" alt="">
+      <img src="https://picsum.photos/id/425/720/900" alt="">
+      <img src="https://picsum.photos/id/1060/720/900" alt="">
+      <img src="https://picsum.photos/id/42/720/900" alt="">
+      <img src="https://picsum.photos/id/513/720/900" alt="">
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Roasted on Tuesday, with you by Thursday.</h1>
+        <p>Open the menu, top right. It opens in a circle from the button, the links rise in one after another, and each shows a photo when you point at it. Escape or the button closes it.</p>
+      </div>
+      <img src="https://picsum.photos/id/431/1000/1250" alt="A flat white on a wooden café counter">
+    </section>
+    <section class="beans">
+      <div><h2>Kiambu, Kenya</h2><p>Blackcurrant and brown sugar. Washed, roasted light for filter.</p></div>
+      <div><h2>Huila, Colombia</h2><p>Milk chocolate and red apple. Our house espresso since 2019.</p></div>
+      <div><h2>Sidama, Ethiopia</h2><p>Bergamot and peach. Natural process, a small lot of 18 bags.</p></div>
+    </section>
+  </main>
+
+<script>
+  // ponytail: CSS transitions for the reveal, one rAF spring for the photo that follows the pointer, no library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement, btn = document.querySelector('.toggle'), menu = document.getElementById('menu');
+  const links = [...menu.querySelectorAll('ul a')], imgs = [...menu.querySelectorAll('.preview img')], preview = menu.querySelector('.preview');
+
+  function setOrigin() {                       // circle starts at the button and must reach the farthest corner
+    const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    menu.style.setProperty('--cx', cx + 'px'); menu.style.setProperty('--cy', cy + 'px');
+    menu.style.setProperty('--r', Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 'px');
+  }
+  function setOpen(open) {
+    setOrigin();
+    document.body.classList.toggle('open', open); root.classList.toggle('locked', open);
+    btn.setAttribute('aria-expanded', open);
+    menu.inert = !open;
+    if (open) setTimeout(() => links[0].focus({ preventScroll: true }), still ? 0 : 300); else { btn.focus(); pick(-1); }
+  }
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  addEventListener('resize', setOrigin);
+  addEventListener('keydown', e => {
+    if (!document.body.classList.contains('open')) return;
+    if (e.key === 'Escape') setOpen(false);
+    if (e.key === 'Tab') {                     // keep focus inside: the button plus everything in the menu
+      const f = [btn, ...menu.querySelectorAll('a')], i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
+
+  // Photo preview: target y follows the pointer (or the focused link); a spring adds lag and a tilt from the speed
+  let ty = innerHeight * 0.4, y = ty, vy = 0, show = 0, shown = 0;
+  function pick(i) { imgs.forEach((im, j) => im.classList.toggle('on', j === i)); show = i < 0 ? 0 : 1; }
+  links.forEach((a, i) => {
+    a.addEventListener('pointerenter', () => pick(i));
+    a.addEventListener('focus', () => { pick(i); const r = a.getBoundingClientRect(); ty = r.top + r.height / 2 - preview.offsetHeight / 2; });
+  });
+  menu.querySelector('ul').addEventListener('pointerleave', () => pick(-1));
+  menu.addEventListener('pointermove', e => { ty = Math.min(innerHeight - preview.offsetHeight - 24, Math.max(100, e.clientY - preview.offsetHeight / 2)); });
+  function tick() {
+    if (still) { y = ty; shown = show; vy = 0; }
+    else { vy = (vy + (ty - y) * 0.06) * 0.8; y += vy; shown += (show - shown) * 0.15; }
+    preview.style.setProperty('--py', y.toFixed(1) + 'px');
+    preview.style.setProperty('--pr', Math.max(-8, Math.min(8, vy * 0.25)).toFixed(2) + 'deg');
+    preview.style.setProperty('--ps', (0.85 + shown * 0.15).toFixed(3));
+    preview.style.setProperty('--po', shown.toFixed(3));
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

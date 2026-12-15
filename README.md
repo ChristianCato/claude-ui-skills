@@ -4,14 +4,15 @@
 
 I build a lot of things with Claude. They work, but for a long time every one of them looked and read like Claude made it. There'd be a purple glow behind the hero, a pulsing "Live" dot on a page where nothing was live, a button that just said "Submit" and a headline about unlocking seamless productivity.
 
-I kept fixing the same things by hand, so I wrote them down. These two skills are that list, written as instructions Claude follows before it shows me anything. They get a page to a baseline I'm happy to put my name on. The parts that make it mine are still down to me.
+I kept fixing the same things by hand, so I wrote them down. These skills are that list, written as instructions Claude follows before it shows me anything. They get a page to a baseline I'm happy to put my name on. The parts that make it mine are still down to me.
 
 | Skill | Looks at | Rules |
 | --- | --- | --- |
 | [`ui-polish`](skills/ui-polish/SKILL.md) | How it looks and moves: motion, colour, type, spacing, layout | 7 sections |
 | [`ui-copy`](skills/ui-copy/SKILL.md) | What it says: headlines, buttons, forms, errors, empty states, tone | 10 sections |
+| [`web-design`](skills/web-design/SKILL.md) | What the page is: one huge subject, a real material, three colours, a footer worth reaching | 4 sections |
 
-Each skill reads the code, lists every problem with its file and line, applies the fixes and reports back in a short list. Run both before you share anything. You can also load them at the start, so Claude builds to the rules instead of fixing them afterwards.
+Each skill reads the code, lists every problem with its file and line, applies the fixes and reports back in a short list. Run them before you share anything. You can also load them at the start, so Claude builds to the rules instead of fixing them afterwards.
 
 ## ui-polish
 
@@ -69,6 +70,27 @@ It cuts the hype words first ("seamless", "unlock", "elevate", "leverage" and ab
 
 </details>
 
+## web-design
+
+<img src="assets/web-design-hero.svg" alt="A coffee hero with a huge copper can on a paper texture, next to its three colours and the 150 degree turn on the colour wheel that produced the accent" width="100%">
+
+The other two fix a page once it exists. This one decides what the page is before any code gets written. Claude has to commit to four things first:
+
+- **A subject**, blown up past the edge of the frame. One person or one product, real, cropped with confidence.
+- **A material** for the background, like paper, concrete or frosted glass, picked from the subject's world. Flat fills and smooth gradients are out.
+- **Three colours.** A neutral and a colour, one dark and one light, for the background and the type. The accent comes from turning the colour at least 120° round the wheel, and it only goes on the subject, one word or the main button.
+- **An ending.** Seven footer patterns, from a frosted-glass footer that slides over the last call to action to a wordmark whose letters turn into photos as you hover. Each comes with notes on building it in CSS, with a fallback and a reduced-motion version.
+
+<details>
+<summary>All four sections</summary>
+
+1. Make the subject huge
+2. Physical textures over digital backgrounds
+3. Pick three distinct colours
+4. Give the page an ending: the footer
+
+</details>
+
 ## Install
 
 **As a plugin.** Run these inside Claude Code:
@@ -78,7 +100,7 @@ It cuts the hype words first ("seamless", "unlock", "elevate", "leverage" and ab
 /plugin install ui-skills@claude-ui-skills
 ```
 
-**By hand.** Copy the two folders into your personal skills folder so they work in every project:
+**By hand.** Copy the folders into your personal skills folder so they work in every project:
 
 ```bash
 git clone https://github.com/ChristianCato/claude-ui-skills
@@ -97,9 +119,9 @@ You don't have to name the skills. Claude loads them when a request fits:
 
 > Review the copy on the signup flow
 
-> Build a settings screen for the dashboard
+> Design a landing page for my coffee roastery
 
-Or call them directly with `/ui-polish` and `/ui-copy`.
+Or call them directly with `/web-design`, `/ui-polish` and `/ui-copy`.
 
 A review comes back in this shape, so you can check every change:
 
@@ -120,7 +142,7 @@ A review comes back in this shape, so you can check every change:
 
 ## Make them yours
 
-Each skill is one Markdown file. Every rule is a default, and the skills tell Claude it can break one when there's a clear reason. If your team has its own spacing scale, banned words or tone of voice, edit [`skills/ui-polish/SKILL.md`](skills/ui-polish/SKILL.md) or [`skills/ui-copy/SKILL.md`](skills/ui-copy/SKILL.md) and the next review follows your rules.
+Each skill is one Markdown file. Every rule is a default, and the skills tell Claude it can break one when there's a clear reason. If your team has its own spacing scale, banned words or tone of voice, edit the matching `SKILL.md` in `skills/` and the next review follows your rules.
 
 ```
 claude-ui-skills/
@@ -128,6 +150,7 @@ claude-ui-skills/
 │   ├── plugin.json
 │   └── marketplace.json
 ├── skills/
+│   ├── web-design/SKILL.md
 │   ├── ui-polish/SKILL.md
 │   └── ui-copy/SKILL.md
 └── assets/            images for this page

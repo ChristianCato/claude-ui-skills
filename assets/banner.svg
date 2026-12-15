@@ -22,7 +22,7 @@
   <text x="130" y="94" class="mono" font-size="16" fill="#5d6577">/ui-polish   /ui-copy</text>
   <text x="70" y="178" class="serif" font-size="60" fill="#161b26" letter-spacing="-1">Make it look and read</text>
   <text x="70" y="248" class="serif" font-size="60" fill="#161b26" letter-spacing="-1">like a person made it.</text>
-  <text x="72" y="306" class="sans" font-size="21" fill="#4a5163">Two Claude Code skills that review a front-end the way a</text>
+  <text x="72" y="306" class="sans" font-size="21" fill="#4a5163">Claude Code skills that design and review a front-end the way a</text>
   <text x="72" y="336" class="sans" font-size="21" fill="#4a5163">designer and an editor would, then apply the fixes.</text>
 
   <g filter="url(#lift)">

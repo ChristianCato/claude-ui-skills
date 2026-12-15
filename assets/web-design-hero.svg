@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" role="img" aria-label="web-design: a hero with a huge copper can on paper texture, and its three-colour palette with the accent turned 150 degrees on the colour wheel">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.22  0 0 0 0.16 0"/>
+    </filter>
+    <clipPath id="frame"><rect x="48" y="48" width="704" height="464" rx="18"/></clipPath>
+    <linearGradient id="can" x1="0" x2="1">
+      <stop offset="0" stop-color="#b85a2c"/>
+      <stop offset="0.35" stop-color="#e08452"/>
+      <stop offset="0.6" stop-color="#d4703f"/>
+      <stop offset="1" stop-color="#9c4a22"/>
+    </linearGradient>
+    <style>
+      .sans{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+      .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+      .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+    </style>
+  </defs>
+  <rect width="1280" height="560" rx="24" fill="#f4f6f9"/>
+
+  <!-- hero mock -->
+  <g clip-path="url(#frame)">
+    <rect x="48" y="48" width="704" height="464" fill="#f3efe6"/>
+    <rect x="48" y="48" width="704" height="464" filter="url(#grain)"/>
+    <rect x="372" y="128" width="330" height="560" rx="40" fill="url(#can)"/>
+    <rect x="372" y="182" width="330" height="12" fill="#1a2a4a" opacity="0.85"/>
+    <text x="537" y="440" text-anchor="middle" class="serif" font-size="30" fill="#f3efe6" letter-spacing="2">EMBER</text>
+    <text x="84" y="92" class="sans" font-size="15" font-weight="600" fill="#1a2a4a">Ember Roasters</text>
+    <text x="470" y="92" class="sans" font-size="14" fill="#1a2a4a">Coffee</text>
+    <text x="536" y="92" class="sans" font-size="14" fill="#1a2a4a">Visit</text>
+    <rect x="620" y="70" width="96" height="34" rx="10" fill="#1a2a4a"/>
+    <text x="668" y="92" text-anchor="middle" class="sans" font-size="14" fill="#f3efe6">Shop</text>
+    <text x="80" y="250" class="serif" font-size="118" fill="#1a2a4a" letter-spacing="-3">Slow</text>
+    <text x="80" y="360" class="serif" font-size="118" fill="#1a2a4a" letter-spacing="-3">coffee.</text>
+    <text x="84" y="416" class="sans" font-size="17" fill="#3d4760">Roasted on Tuesdays,</text>
+    <text x="84" y="440" class="sans" font-size="17" fill="#3d4760">posted on Wednesdays.</text>
+  </g>
+
+  <!-- palette -->
+  <text x="808" y="92" class="serif" font-size="24" fill="#161b26">Three colours</text>
+  <circle cx="830" cy="140" r="20" fill="#f3efe6" stroke="#1b2030" stroke-opacity="0.15"/>
+  <text x="866" y="136" class="sans" font-size="16" fill="#161b26">Paper</text>
+  <text x="866" y="156" class="mono" font-size="12" fill="#8a91a0">oklch(0.95 0.015 85) · background</text>
+  <circle cx="830" cy="196" r="20" fill="#1a2a4a"/>
+  <text x="866" y="192" class="sans" font-size="16" fill="#161b26">Navy</text>
+  <text x="866" y="212" class="mono" font-size="12" fill="#8a91a0">oklch(0.28 0.07 255) · type</text>
+  <circle cx="830" cy="252" r="20" fill="#d4703f"/>
+  <text x="866" y="248" class="sans" font-size="16" fill="#161b26">Copper</text>
+  <text x="866" y="268" class="mono" font-size="12" fill="#8a91a0">oklch(0.68 0.15 45) · subject only</text>
+
+  <!-- wheel -->
+  <circle cx="900" cy="410" r="70" fill="none" stroke="#1b2030" stroke-opacity="0.12" stroke-width="10"/>
+  <path d="M 882 478 A 70 70 0 0 0 949 361" fill="none" stroke="#c23d34" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/>
+  <circle cx="882" cy="478" r="12" fill="#1a2a4a" stroke="#fff" stroke-width="3"/>
+  <circle cx="949" cy="361" r="12" fill="#d4703f" stroke="#fff" stroke-width="3"/>
+  <text x="986" y="452" class="serif" font-style="italic" font-size="22" fill="#c23d34">+150°</text>
+  <text x="1000" y="386" class="sans" font-size="14" fill="#4a5163">Turn the colour at least</text>
+  <text x="1000" y="406" class="sans" font-size="14" fill="#4a5163">120° round the wheel to</text>
+  <text x="1000" y="426" class="sans" font-size="14" fill="#4a5163">get the accent.</text>
+</svg>

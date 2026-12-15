@@ -1,5 +1,5 @@
 {
   "name": "ui-skills",
-  "description": "Two Claude Code skills for reviewing front-ends: ui-polish for visual design, ui-copy for the words.",
+  "description": "Claude Code skills for front-ends: web-design for art direction, ui-polish for visual detail, ui-copy for the words.",
   "version": "1.0.0"
 }

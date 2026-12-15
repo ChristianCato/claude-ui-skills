@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stretching-letters footer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: oklch(0.95 0.02 100); --ink: oklch(0.18 0.01 100); --accent: oklch(0.62 0.2 30); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  .intro { min-height: 110svh; padding: 10vh 5vw; display: grid; align-content: center; gap: 20px; }
+  .intro h1 { font: 400 clamp(56px, 10vw, 160px)/0.9 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: -0.01em; max-width: 10ch; }
+  .intro p { max-width: 44ch; }
+
+  footer { min-height: 100svh; padding: 6vh 2.5vw 0; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-top: 2px solid var(--ink); }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 0 2.5vw 4vh; font-size: 16px; }
+  .cols h3 { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; opacity: 0.6; }
+  .cols a { display: block; color: inherit; text-decoration: none; padding: 3px 0; }
+  .cols a:hover { color: var(--accent); }
+
+  /* One span per letter. Each stretches downward from its top edge by its own amount */
+  .word { display: flex; justify-content: space-between; align-items: flex-start; font: 400 25.5vw/0.8 Anton, Impact, sans-serif; text-transform: uppercase; }
+  .word span { display: block; transform-origin: 50% 0; transform: scaleY(var(--s, 1)); will-change: transform; }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <h1>Boring is the brief.</h1>
+    <p>Scroll into the footer. Each letter of the wordmark stretches down by a different amount, on a spring, so it overshoots a little and settles.</p>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div><h3>Studio</h3><a href="#">Work</a><a href="#">About</a></div>
+      <div><h3>Say hi</h3><a href="#">hi@boring.studio</a></div>
+      <div><h3>Social</h3><a href="#">Instagram</a><a href="#">LinkedIn</a></div>
+      <div><h3>Office</h3><span>Hackney Wick, London</span></div>
+    </div>
+    <div class="word" aria-label="Boring"><span>B</span><span>O</span><span>R</span><span>I</span><span>N</span><span>G</span></div>
+  </footer>
+
+<script>
+  // ponytail: a small spring per letter instead of an animation library
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const footer = document.querySelector('footer');
+  const letters = [...document.querySelectorAll('.word span')].map((el, i) => ({
+    el, x: 1, v: 0,
+    max: [2.4, 1.55, 3.1, 1.9, 2.7, 1.35][i],   // how far each letter stretches
+    k: 0.06 + i * 0.008,                        // stiffness varies so they don't move in lockstep
+  }));
+  function tick() {
+    const r = footer.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / r.height));
+    const e = p * p * (3 - 2 * p);              // smoothstep
+    for (const l of letters) {
+      const target = 1 + (l.max - 1) * e;
+      if (still) { l.x = target; } else { l.v = (l.v + (target - l.x) * l.k) * 0.8; l.x += l.v; }
+      l.el.style.setProperty('--s', l.x.toFixed(4));
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

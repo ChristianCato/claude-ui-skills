@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hover-image footer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: oklch(0.95 0.015 70); --ink: oklch(0.17 0.01 60); --accent: oklch(0.7 0.16 55); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  .intro { min-height: 100svh; padding: 10vh 5vw; display: grid; align-content: center; gap: 20px; }
+  .intro h1 { font: 400 clamp(56px, 10vw, 160px)/0.9 Anton, Impact, sans-serif; text-transform: uppercase; max-width: 10ch; }
+  .intro p { max-width: 44ch; }
+
+  footer { background: var(--ink); color: var(--paper); min-height: 90svh; padding: 8vh 3vw 3vh; display: grid; grid-template-rows: auto 1fr auto; gap: 4vh; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 0 2vw; font-size: 16px; }
+  .cols h3 { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; opacity: 0.55; }
+  .cols a { display: block; color: inherit; text-decoration: none; padding: 3px 0; }
+  .cols a:hover { color: var(--accent); }
+
+  /* Each letter carries its own photo. On hover the photo opens out from the letter's centre and the glyph fades */
+  .word { align-self: end; display: flex; justify-content: space-between; font: 400 33vw/0.8 Anton, Impact, sans-serif; text-transform: uppercase; user-select: none; }
+  .word span { position: relative; display: block; transition: color 0.25s ease-in; }
+  .word span::after {
+    content: ""; position: absolute; inset: 4% -2%; border-radius: 1.4vw;
+    background: var(--img) center / cover; clip-path: inset(50% 50% round 1.4vw);
+    transition: clip-path 0.3s cubic-bezier(0.4, 0, 1, 1);
+  }
+  @media (hover: hover) {
+    .word span:hover { color: transparent; transition: color 0.2s ease-out; }
+    .word span:hover::after { clip-path: inset(0 0 round 1.4vw); transition: clip-path 0.5s cubic-bezier(0.2, 0.9, 0.2, 1); }
+  }
+  .legal { display: flex; justify-content: space-between; font-size: 14px; opacity: 0.55; padding: 0 2vw; }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <h1>Zena shoots food and the people who make it.</h1>
+    <p>Scroll to the footer and move your cursor across the name. Each letter opens into a photo.</p>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div><h3>Work</h3><a href="#">Restaurants</a><a href="#">Cookbooks</a></div>
+      <div><h3>Book</h3><a href="#">studio@zena.photo</a></div>
+      <div><h3>Social</h3><a href="#">Instagram</a></div>
+      <div><h3>Based</h3><span>Lisbon and London</span></div>
+    </div>
+    <div class="word" aria-label="Zena">
+      <span style="--img:url('https://picsum.photos/id/292/600/800')">Z</span>
+      <span style="--img:url('https://picsum.photos/id/1060/600/800')">E</span>
+      <span style="--img:url('https://picsum.photos/id/1080/600/800')">N</span>
+      <span style="--img:url('https://picsum.photos/id/431/600/800')">A</span>
+    </div>
+    <div class="legal"><span>© 2026 Zena Studio</span><span>Photos: Unsplash via Picsum</span></div>
+  </footer>
+</body>
+</html>

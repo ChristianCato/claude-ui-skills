@@ -78,8 +78,8 @@ The other two fix a page once it exists. This one decides what the page is befor
 
 - **A subject**, blown up past the edge of the frame. One person or one product, real, cropped with confidence.
 - **A material** for the background, like paper, concrete or frosted glass, picked from the subject's world. Flat fills and smooth gradients are out.
-- **Three colours.** A neutral and a colour, one dark and one light, for the background and the type. The accent comes from turning the colour at least 120° round the wheel, and it only goes on the subject, one word or the main button.
-- **An ending.** Seven footer patterns, from a frosted-glass footer that slides over the last call to action to a wordmark whose letters turn into photos as you hover. Each comes with notes on building it in CSS, with a fallback and a reduced-motion version.
+- **Three colours.** A neutral and a colour, one dark and one light, for the background and the type. The accent comes from turning the colour at least 120° round the wheel, and it only goes on the subject, one word or the main button. The subject, texture and colour steps come from <a href="https://www.instagram.com/reel/Df2ty9tSdaE/">a reel by @anthonyalxnder</a>.
+- **An ending.** One of seven footers, each built and working, which Claude copies and adapts instead of writing from a description.
 
 <details>
 <summary>All four sections</summary>
@@ -90,6 +90,31 @@ The other two fix a page once it exists. This one decides what the page is befor
 4. Give the page an ending: the footer
 
 </details>
+
+### Seven footers
+
+My first version of this skill described each footer in a sentence, and what came back was flat: letters that sat there, blurs that didn't blur anything. So every pattern now has a working page in [`skills/web-design/footers`](skills/web-design/footers), one HTML file each with no libraries. These are recordings of them.
+
+**[Scroll through them live →](https://christiancato.github.io/claude-ui-skills/skills/web-design/footers/)**
+
+<table>
+<tr>
+<td width="50%"><img src="assets/footers/frosted-glass.gif" alt="Frosted-glass footer: an orange call-to-action button shrinks, then a frosted footer slides over it"><br><b>Frosted glass.</b> The call to action shrinks, then the footer slides over it.</td>
+<td width="50%"><img src="assets/footers/background-reveal.gif" alt="Background-reveal footer: a forest photo fades in, the headline turns white and a dark footer rises"><br><b>Background reveal.</b> The photo fades in, the text turns white, the footer rises.</td>
+</tr>
+<tr>
+<td><img src="assets/footers/stretching-letters.gif" alt="Stretching-letters footer: each letter of BORING stretches down to a different length"><br><b>Stretching letters.</b> Each letter stretches to its own length, on a spring.</td>
+<td><img src="assets/footers/parallax-reveal.gif" alt="Parallax footer: a green footer comes out from under a green delivery truck"><br><b>Parallax reveal.</b> The footer comes out from under the truck.</td>
+</tr>
+<tr>
+<td><img src="assets/footers/blurred-logo.gif" alt="Blurred-logo footer: a huge coral logo rises, half of it frosted by the footer"><br><b>Blurred logo.</b> The footer frosts the half of the logo it covers.</td>
+<td><img src="assets/footers/staircase.gif" alt="Staircase footer: navy bars slide in from both sides and form steps"><br><b>Staircase.</b> Bars slide in from both sides and lock into steps.</td>
+</tr>
+<tr>
+<td><img src="assets/footers/hover-letters.gif" alt="Hover-letters footer: each letter of ZENA opens into a photo under the cursor"><br><b>Hover letters.</b> Each letter opens into a photo under the cursor.</td>
+<td>The seven patterns come from <a href="https://www.instagram.com/reel/DgtEFA2ItQ-/">a reel by @kopp</a>, who collects footers from live sites on <a href="https://www.details.so/inspo">Details</a>. These versions are my own builds of the idea, not copies of those sites.</td>
+</tr>
+</table>
 
 ## Install
 

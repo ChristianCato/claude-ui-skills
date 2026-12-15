@@ -19,7 +19,7 @@ Then build, then run `ui-polish` and `ui-copy` over the result.
 
 **Reviewing an existing page:** go through sections 1 to 4 in order, note every miss with file/line and the fix, apply the fixes, and report in the format at the end.
 
-Always respect `prefers-reduced-motion`, and make sure every effect has a plain fallback where the browser doesn't support it.
+Always respect `prefers-reduced-motion` (the reference footers jump straight to their end state when it is set).
 
 ---
 
@@ -58,17 +58,27 @@ Checks:
 
 ## 4. Give the page an ending: the footer
 
-Most sites end with a grey block of links. The footer is the last thing people see, so make it the signature moment. Pick **one** of these, keep the real links (navigation, contact, legal) readable inside it, and build it with CSS scroll-driven animations (`animation-timeline: scroll()` / `view()`) where you can, wrapped in `@supports` with a static fallback.
+Most sites end with a grey block of links. The footer is the last thing people see, so make it the signature moment. Pick **one** of these and keep the real links (navigation, contact, legal) readable inside it.
 
-| Pattern | What happens | How to build it |
+**Start from the working file, not from memory.** Each pattern has a complete, tested reference in [`footers/`](footers/) next to this skill: one self-contained HTML file, no libraries. Read the matching file, copy its structure and its script, then swap in the project's content, colours and type. Don't rebuild an effect from the description below; that's how you get a flat version that doesn't move.
+
+| Pattern | What happens | Reference |
 | --- | --- | --- |
-| **Frosted-glass footer** | The closing CTA shrinks as you scroll, then the footer slides up over it with a frosted blur. | CTA is `position: sticky` and scales down on a view timeline; the footer sits above it in z-order with `backdrop-filter: blur(24px) saturate(1.4)` and a translucent fill. |
-| **Background reveal** | A photo fades in behind the last section, the text turns white, then the footer rises over it. | Photo layer's opacity and the text colour are driven by the same view timeline; footer follows in normal flow. |
-| **Stretching letters** | As the footer comes in, each letter of the big wordmark stretches downward by a different amount. | Split the wordmark into `<span>`s, give each a `--stretch` value, animate `scaleY` from 1 to `var(--stretch)` with `transform-origin: top` on a view timeline. Keep the full word in an `aria-label`. |
-| **Parallax reveal** | The footer slides out from under the section above, moving slightly slower than the page, in a colour taken from that section's image. | Footer is `position: sticky; bottom: 0` (or fixed) under a main column with a higher z-index and a solid background; a small `translateY` on a scroll timeline adds the parallax. Sample the colour from the image, don't guess it. |
-| **Blurred logo** | A huge logo sits half behind the footer; the footer blurs the half it covers. | Oversized wordmark positioned to straddle the footer's top edge; the footer gets `backdrop-filter: blur()`. Works best when the logo is the accent colour. |
-| **Staircase** | Blocks slide in from both sides as you scroll and lock together into steps, top and bottom. | A stack of full-width bars, alternating `translateX(-100%)` / `translateX(100%)` to 0, staggered across one view timeline. |
-| **Hover-image letters** | Each letter of the wordmark turns into a photo when you hover over it. | One `<span>` per letter with its own image; on `:hover` swap to `background-clip: text` with the photo, or fade a clipped image in over the glyph. Pointer devices only (`@media (hover: hover)`); touch gets the static wordmark. |
+| **Frosted glass** | The closing call to action stays pinned and shrinks as you scroll, then the footer slides up over it with a frosted blur. | [`footers/frosted-glass.html`](footers/frosted-glass.html) |
+| **Background reveal** | A photo fades in and zooms out behind the last line, the text turns white with it, then the footer rises over the top. | [`footers/background-reveal.html`](footers/background-reveal.html) |
+| **Stretching letters** | Each letter of a huge wordmark stretches downward to its own length, on a spring, so it overshoots and settles. | [`footers/stretching-letters.html`](footers/stretching-letters.html) |
+| **Parallax reveal** | The footer is fixed underneath the page and comes out from under the last image, moving slower than the page, in a colour sampled from that image. | [`footers/parallax-reveal.html`](footers/parallax-reveal.html) |
+| **Blurred logo** | A huge logo rises into place half behind the footer; the footer's backdrop blur frosts the half it covers. | [`footers/blurred-logo.html`](footers/blurred-logo.html) |
+| **Staircase** | Bars slide in from alternate sides and lock into a staircase that leads into the footer, and again at the very bottom. | [`footers/staircase.html`](footers/staircase.html) |
+| **Hover letters** | Each letter of the wordmark opens into a photo under the cursor. | [`footers/hover-letters.html`](footers/hover-letters.html) |
+
+**What makes it move like the real thing.** The flat versions all make the same mistakes. Avoid them:
+- **Tie the effect to scroll position continuously.** It should track the scrollbar frame by frame, not fire once when the footer enters the screen.
+- **Smooth the value, don't apply it raw.** Ease towards the scroll position each frame (`shown += (target - shown) * 0.1`), or use a small spring for anything that should feel physical (`v = (v + (target - x) * k) * 0.8; x += v`). Raw scroll values look jittery and mechanical.
+- **Give each element its own timing.** Letters, bars or layers that move in lockstep read as one flat shape. Vary the stretch, stiffness or delay per element.
+- **Move more than one property.** Scale plus position, opacity plus zoom, colour plus blur. One property on its own looks like a slider.
+- **Pin what should stay put.** Use `position: sticky` inside a tall wrapper (around 200 to 250svh) so there's scroll distance for the effect to play out.
+- **Make it big enough to notice.** Wordmarks at 20 to 35vw, stretches of 1.5 to 3 times, blurs of 24 to 30px. Subtle versions of these patterns just look broken.
 
 Rules for all of them:
 - **One effect per page.** Two signature moments cancel out.

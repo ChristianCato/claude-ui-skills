@@ -147,6 +147,11 @@
     .proof { transform: none; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition: none !important; } }
+
+  /* The mascot perches on the hero card */
+  .perch { position: relative; }
+  .mascot { position: absolute; width: 132px; top: -118px; right: 84px; z-index: 2; pointer-events: none; }
+  @media (max-width: 920px) { .mascot { width: 104px; top: -92px; } }
 </style>
 </head>
 <body>
@@ -163,14 +168,14 @@
         <p>Claude Code skills that design, polish, write, test and score the front-ends Claude builds, with a working demo of every pattern.</p>
         <div class="ctas"><a class="btn dark" href="#install">Install the skills</a><a class="btn light" href="#demos">See the demos</a></div>
       </div>
-      <div class="proof" aria-label="Example: generated copy corrected">
+      <div class="perch"><img class="mascot" src="assets/mascot.svg" alt="The UI designer: a navy app icon in a coral beret, holding a brush" width="132" height="169"><div class="proof" aria-label="Example: generated copy corrected">
         <div class="file mono">Hero.tsx:12</div>
         <div class="old">Unlock seamless productivity</div>
         <div class="new" id="typed" aria-live="polite"></div>
         <hr>
         <div class="file mono">SignupForm.tsx:58</div>
         <div class="swap"><span class="submit">Submit</span><span class="arrow" aria-hidden="true">→</span><span class="create">Create account</span></div>
-      </div>
+      </div></div>
     </header>
 
     <section class="block" id="skills">

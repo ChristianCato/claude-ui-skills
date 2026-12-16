@@ -1,5 +1,7 @@
 <img src="assets/banner.svg" alt="Claude UI skills: make it look and read like a person made it" width="100%">
 
+<img src="assets/mascot.svg" alt="The UI designer: a navy app icon in a coral beret, holding a brush" width="150" align="right">
+
 # <img src="assets/logo.svg" alt="" width="40" align="top"> Claude UI skills
 
 I build a lot of things with Claude. They work, but for a long time every one of them looked and read like Claude made it. There'd be a purple glow behind the hero, a pulsing "Live" dot on a page where nothing was live, a button that just said "Submit" and a headline about unlocking seamless productivity.

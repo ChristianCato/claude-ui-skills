@@ -152,6 +152,14 @@
   .perch { position: relative; }
   .mascot { position: absolute; width: 132px; top: -118px; right: 84px; z-index: 2; pointer-events: none; }
   @media (max-width: 920px) { .mascot { width: 104px; top: -92px; } }
+  /* Day to day: what to ask, and which skills it runs */
+  table.t { width: 100%; border-collapse: collapse; margin-top: 32px; font-size: 15px; background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px oklch(0.2 0.03 200 / 0.05); }
+  table.t th, table.t td { text-align: left; padding: 14px 18px; border-top: 1px solid var(--faint); vertical-align: top; }
+  table.t th { font-size: 13px; font-weight: 600; color: var(--muted); border-top: 0; }
+  table.t td:first-child { font-weight: 600; width: 26%; }
+  table.t td:last-child { width: 24%; color: var(--muted); }
+  table.t code { font: 13px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  @media (max-width: 720px) { table.t td:first-child, table.t td:last-child { width: auto; } table.t th, table.t td { padding: 12px; } }
 </style>
 </head>
 <body>
@@ -159,7 +167,7 @@
     <nav aria-label="Main">
       <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="oklch(0.2 0.025 262)"/><text x="64" y="80" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="64" fill="#f4f6fb">ui</text><path d="M47 106 L64 91 L81 106" fill="none" stroke="#e0533f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>Claude UI skills</b>
-      <div class="links"><a href="#skills">Skills</a><a href="#demos">Demos</a><a href="#install">Install</a><a class="gh" href="https://github.com/ChristianCato/claude-ui-skills">GitHub</a></div>
+      <div class="links"><a href="#skills">Skills</a><a href="#day">Day to day</a><a href="#demos">Demos</a><a href="#install">Install</a><a class="gh" href="https://github.com/ChristianCato/claude-ui-skills">GitHub</a></div>
     </nav>
 
     <header class="hero">
@@ -184,6 +192,26 @@
         <p>Each one is a Markdown file of rules Claude follows, with examples. They load on their own when a request fits, or run them by name. <span class="mono">/ui-review</span> runs the lot and scores the page out of 100.</p>
       </div>
       <ol class="skills" id="skill-list"></ol>
+    </section>
+
+    <section class="block" id="day">
+      <div class="eyebrowless">
+        <h2>Day to day.</h2>
+        <p>You don't have to name the skills, and you don't need to be a designer. Some of the jobs they cover:</p>
+      </div>
+      <table class="t">
+      <thead><tr><th>When</th><th>Ask Claude</th><th>Runs</th></tr></thead>
+      <tbody>
+        <tr><td>Starting a landing page or microsite</td><td>"Design a landing page for the apprenticeship campaign."</td><td><code>web-design</code>, then the checks</td></tr>
+        <tr><td>Building a dashboard or report</td><td>"Build a dashboard of spend and applications by channel."</td><td><code>ui-dashboards</code></td></tr>
+        <tr><td>A page looks like AI made it</td><td>"Make this look designed, not generated."</td><td><code>ui-polish</code></td></tr>
+        <tr><td>Writing or checking the words</td><td>"Rewrite the buttons, errors and headline so they sound like a person."</td><td><code>ui-copy</code></td></tr>
+        <tr><td>It breaks on a phone</td><td>"Fix this for phones."</td><td><code>ui-responsive</code></td></tr>
+        <tr><td>A public site, or a client asks about accessibility</td><td>"Check this meets WCAG 2.2 AA."</td><td><code>ui-accessibility</code></td></tr>
+        <tr><td>It feels slow</td><td>"Why is this slow? Get the Lighthouse score up."</td><td><code>ui-speed</code></td></tr>
+        <tr><td>Before you share anything</td><td><code>/ui-review</code>, and send the report card</td><td>All of them</td></tr>
+      </tbody>
+    </table>
     </section>
 
     <section class="block" id="demos">
@@ -216,7 +244,7 @@ cp -r claude-ui-skills/skills/* ~/.claude/skills/</pre><button class="copy" type
     <div class="wrap foot-cols">
       <p>Built by Christian Cato because everything Claude made for him looked like Claude made it. MIT licence, so use it however you like.</p>
       <div><h4>Repo</h4><a href="https://github.com/ChristianCato/claude-ui-skills">GitHub</a><a href="https://github.com/ChristianCato/claude-ui-skills/issues">Report a missing tell</a></div>
-      <div><h4>On this page</h4><a href="#skills">Skills</a><a href="#demos">Demos</a><a href="#install">Install</a></div>
+      <div><h4>On this page</h4><a href="#skills">Skills</a><a href="#day">Day to day</a><a href="#demos">Demos</a><a href="#install">Install</a></div>
     </div>
     <div class="word" aria-label="UI skills"><span>U</span><span>I</span><span class="gap"></span><span>S</span><span>K</span><span>I</span><span>L</span><span>L</span><span>S</span></div>
   </footer>

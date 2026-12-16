@@ -4,9 +4,9 @@
 
 # <img src="assets/logo.svg" alt="" width="40" align="top"> Claude UI skills
 
-I build a lot of things with Claude. They work, but for a long time every one of them looked and read like Claude made it. There'd be a purple glow behind the hero, a pulsing "Live" dot on a page where nothing was live, a button that just said "Submit" and a headline about unlocking seamless productivity.
+Things built with Claude usually work, but they tend to look and read like Claude made them. There'd be a purple glow behind the hero, a pulsing "Live" dot on a page where nothing was live, a button that just said "Submit" and a headline about unlocking seamless productivity.
 
-I kept fixing the same things by hand, so I wrote them down. These skills are that list, written as instructions Claude follows before it shows me anything. They get a page to a baseline I'm happy to put my name on. The parts that make it mine are still down to me.
+The same things kept needing fixing by hand, so they're written down here as instructions Claude follows before it shows you anything. They get a page to a baseline you'd be happy to put your name on, whether or not you're a designer. The parts that make it yours are still down to you.
 
 **[See every demo live →](https://christiancato.github.io/claude-ui-skills/)**
 
@@ -24,6 +24,21 @@ I kept fixing the same things by hand, so I wrote them down. These skills are th
 | Checks | [`ui-speed`](skills/ui-speed/SKILL.md) | Core Web Vitals measured with Lighthouse, then images, fonts, scripts and animation fixed, with the numbers before and after |
 
 Each skill reads the code, lists every problem with its file and line, applies the fixes and reports back in a short list. They load on their own when a request fits. Load the design ones at the start so Claude builds to the rules, then run `/ui-review` before you share anything.
+
+## Day to day
+
+You don't have to name the skills; Claude picks them when a request fits. Some of the jobs they cover:
+
+| When | Ask Claude | Runs |
+| --- | --- | --- |
+| Starting a landing page or microsite | "Design a landing page for the apprenticeship campaign." | `web-design`, then the checks |
+| Building a dashboard or report | "Build a dashboard of spend and applications by channel." | `ui-dashboards` |
+| A page looks like AI made it | "Make this look designed, not generated." | `ui-polish` |
+| Writing or checking the words | "Rewrite the buttons, errors and headline so they sound like a person." | `ui-copy` |
+| It breaks on a phone | "Fix this for phones." | `ui-responsive` |
+| A public site, or a client asks about accessibility | "Check this meets WCAG 2.2 AA." | `ui-accessibility` |
+| It feels slow | "Why is this slow? Get the Lighthouse score up." | `ui-speed` |
+| Before you share anything | `/ui-review`, and send the report card | All of them |
 
 ## ui-review: one command, a score and a report card
 
@@ -60,7 +75,7 @@ It starts from a brief that's built to stop builds looking the same. Claude writ
 [`choosing.md`](skills/web-design/choosing.md) then maps the site type (recruitment campaign, local service, SaaS, shop, portfolio, launch, venue, editorial, app screen or dashboard) to the skills that run, how much motion the page can carry and which effects suit it. Claude only opens the files those choices need.
 
 
-The first time I let Claude loose on the library, every site came back with the same five patterns: whichever was listed first on each shelf. So choosing is now a process, not a glance:
+The first time Claude was let loose on the library, every site came back with the same five patterns: whichever was listed first on each shelf. So choosing is now a process, not a glance:
 
 1. **Inventory.** Before looking at any pattern, Claude writes down what the project actually has (one great product photo, thirty venue shots, real numbers, a strong statement, nothing at all), two words of personality, the page's one goal and whether the audience is on phones.
 2. **Score every pattern.** [`catalogue.md`](skills/web-design/catalogue.md) says what each of the 32 needs, suits and should avoid. A pattern whose needs aren't met is out, however good it looks. The rest are scored on fit and the table goes in the plan, rejections included.
@@ -82,7 +97,7 @@ My first version of this skill described each effect in a sentence, and what cam
 </tr>
 <tr>
 <td><img src="assets/footers/stretching-letters.webp" alt="Each letter of BORING stretches down to a different length on a spring"><br><b>Footers.</b> Frosted glass, background reveal, stretching letters, parallax, blurred logo, staircase, hover letters. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/footers/">All 7 →</a></td>
-<td>The footers come from <a href="https://www.instagram.com/reel/DgtEFA2ItQ-/">a reel by @kopp</a>, who collects them from live sites on <a href="https://www.details.so/inspo">Details</a>. Everything here is my own build of an idea, not a copy of anyone's site, and every brand in the demos is made up.</td>
+<td>The footers come from <a href="https://www.instagram.com/reel/DgtEFA2ItQ-/">a reel by @kopp</a>, who collects them from live sites on <a href="https://www.details.so/inspo">Details</a>. Everything here is an original build of an idea, not a copy of anyone's site, and every brand in the demos is made up.</td>
 </tr>
 </table>
 
@@ -176,7 +191,7 @@ claude-ui-skills/
 
 ---
 
-If a rule here has made something worse for you, or you've spotted a tell I've missed, open an issue. I'd rather know.
+If a rule here has made something worse for you, or you've spotted a tell that's missing, open an issue.
 
 Some rules are adapted from [Hallmark](https://github.com/Nutlope/hallmark) (MIT) and [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0). The transitions list comes from [@jonahwest.ai](https://www.instagram.com/jonahwest.ai/).
 

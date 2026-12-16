@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line-draw section</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Mist and Moor (hue 155); Heather is moor turned 165° and draws only the route and the finish */
+  :root { --mist: oklch(0.95 0.012 155); --moor: oklch(0.27 0.035 155); --heather: oklch(0.72 0.15 320); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--moor); color: var(--mist); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  ::selection { background: var(--heather); color: var(--moor); }
+  .intro { min-height: 85svh; padding: 8vh 6vw 10vh; display: grid; align-content: space-between; gap: 48px; }
+  .intro .club { font-size: 16px; font-weight: 500; }
+  .intro h1 { font: 400 clamp(44px, 7vw, 108px)/0.98 "Bricolage Grotesque", sans-serif; letter-spacing: -0.03em; max-width: 11ch; text-wrap: balance; }
+  .intro p { max-width: 46ch; margin-top: 24px; color: oklch(0.95 0.012 155 / 0.8); }
+
+  /* A tall wrapper gives the route room to draw while the map stays pinned */
+  .ride { height: 320svh; }
+  .pin { position: sticky; top: 0; height: 100svh; padding: 6vh 6vw; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: center; }
+  .stats { grid-column: 1 / 4; display: grid; gap: 28px; align-self: center; }
+  .stats h2 { font: 400 clamp(28px, 2.6vw, 40px)/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.01em; }
+  .fig b { display: block; font: 400 clamp(48px, 5.4vw, 84px)/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fig span { font-size: 16px; color: oklch(0.95 0.012 155 / 0.78); }
+  .note { font-size: 15px; color: oklch(0.95 0.012 155 / 0.78); max-width: 30ch; }
+  .map { grid-column: 4 / -1; width: 100%; height: auto; max-height: 88svh; overflow: visible; }
+
+  .grid line { stroke: oklch(0.95 0.012 155 / 0.07); stroke-width: 1; }
+  .water { fill: none; stroke: oklch(0.95 0.012 155 / 0.22); stroke-width: 3; stroke-linecap: round; }
+  .res { fill: oklch(0.95 0.012 155 / 0.16); }
+  .scale { stroke: oklch(0.95 0.012 155 / 0.6); stroke-width: 2; }
+  .map text { fill: var(--mist); font: 500 22px "Hanken Grotesk", sans-serif; paint-order: stroke; stroke: var(--moor); stroke-width: 8px; stroke-linejoin: round; }
+  .map .soft { fill: oklch(0.95 0.012 155 / 0.72); font-weight: 400; font-size: 18px; }
+  .route-bed { fill: none; stroke: oklch(0.95 0.012 155 / 0.12); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .route { fill: none; stroke: var(--heather); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .rider { fill: var(--heather); stroke: var(--moor); stroke-width: 4; }
+  .town circle { fill: var(--moor); stroke: var(--mist); stroke-width: 3; }
+  /* each town fades in and rises a few units as the line reaches it, driven by --f (0 to 1) */
+  .town > g { opacity: var(--f, 0); transform: translateY(calc((1 - var(--f, 0)) * 10px)); }
+  .finish { fill: var(--heather); stroke: var(--mist); stroke-width: 4; transform-box: fill-box; transform-origin: center; transform: scale(var(--s, 0)); }
+
+  .after { padding: 14vh 6vw 16vh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 24px; background: oklch(0.23 0.03 155); }
+  .after p.lead { grid-column: 1 / 8; font: 400 clamp(26px, 3vw, 42px)/1.2 "Bricolage Grotesque", sans-serif; letter-spacing: -0.01em; }
+  .after dl { grid-column: 9 / -1; display: grid; grid-template-columns: auto 1fr; gap: 12px 24px; align-content: start; font-size: 16px; }
+  .after dt { color: oklch(0.95 0.012 155 / 0.75); }
+  .after a { color: var(--mist); text-underline-offset: 4px; }
+  .after a:focus-visible { outline: 3px solid var(--heather); outline-offset: 4px; border-radius: 4px; }
+
+  @media (max-width: 860px) {
+    .pin { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 16px; padding: 4vh 5vw; }
+    .stats, .map { grid-column: 1 / -1; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+    .stats h2, .stats .note { grid-column: 1 / -1; }
+    .fig b { font-size: 44px; }
+    .map text { font-size: 36px; } .map .soft { font-size: 30px; } .map .km { display: none; }
+    .after p.lead, .after dl { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <p class="club">Kerridge Ridge Cycling Club, Bollington</p>
+    <div>
+      <h1>The Sunday hundred.</h1>
+      <p>Once a month we ride a loop of the Peak District from the mill car park and back. Scroll on and the route draws itself, town by town.</p>
+    </div>
+  </section>
+
+  <section class="ride" aria-label="The Sunday hundred route">
+    <div class="pin">
+      <div class="stats">
+        <h2>Bollington to Bollington, by way of Winnats Pass</h2>
+        <p class="fig"><b id="km">0 km</b><span>ridden so far</span></p>
+        <p class="fig"><b id="up">0 m</b><span>climbed so far</span></p>
+        <p class="note">Keep scrolling to ride the loop. The line follows your scroll, so scroll back up to rewind it.</p>
+      </div>
+      <svg class="map" viewBox="20 20 980 560" role="img" aria-label="Map of a 101 km loop: Bollington, Whaley Bridge, Chapel-en-le-Frith, Castleton, Hathersage, Grindleford, Bakewell, Monyash, Buxton, Cat and Fiddle, and back to Bollington. 1,940 m of climbing.">
+        <g class="grid"></g>
+        <!-- rivers Derwent and Wye, Errwood and Combs reservoirs: just enough map to place the route -->
+        <path class="water" d="M880 30 C 870 70 865 100 874 130 S 915 170 920 220 S 930 300 930 350 S 905 440 900 480 L 905 560"/>
+        <path class="water" d="M425 330 C 480 340 520 380 580 400 S 690 405 740 430 S 830 450 860 470 S 890 480 900 480"/>
+        <ellipse class="res" cx="335" cy="290" rx="26" ry="9" transform="rotate(-30 335 290)"/>
+        <ellipse class="res" cx="352" cy="205" rx="16" ry="9"/>
+        <path class="route-bed" id="bed"/>
+        <path class="route" id="route"/>
+        <g id="towns"></g>
+        <circle class="rider" id="rider" r="11"/>
+        <circle class="finish" id="finish" cx="93" cy="216" r="16"/>
+        <g transform="translate(760 552)"><line class="scale" x1="0" y1="0" x2="175" y2="0"/><line class="scale" x1="0" y1="-8" x2="0" y2="0"/><line class="scale" x1="175" y1="-8" x2="175" y2="0"/><text class="soft" x="0" y="-16">10 km</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="after">
+    <p class="lead">We leave Clarence Mill at 8am on the second Sunday of every month and stop for an hour in Bakewell. Nobody gets dropped.</p>
+    <dl>
+      <dt>Distance</dt><dd>101 km, about 6 hours with the café</dd>
+      <dt>Climbing</dt><dd>1,940 m, steepest is Winnats at 20%</dd>
+      <dt>Membership</dt><dd>£22 a year; ride twice with us first</dd>
+      <dt>Next ride</dt><dd><a href="#">Sunday 10 January, sign up</a></dd>
+    </dl>
+  </section>
+
+<script>
+  // ponytail: one SVG path drawn with stroke-dashoffset, eased towards the scroll position each frame, no library.
+  // Coordinates are rough longitude/latitude scaled to the viewBox; named points are towns: [x, y, name, km, metres climbed, label side]
+  const pts = [
+    [93, 216, 'Bollington', 0, 0, 'n'], [150, 190], [205, 150], [289, 117, 'Whaley Bridge', 14, 310, 'n'], [350, 126],
+    [416, 140, 'Chapel-en-le-Frith', 22, 420, 's'], [500, 118], [585, 96], [656, 79, 'Castleton', 35, 760, 'n'], [760, 96],
+    [872, 117, 'Hathersage', 44, 820, 'w'], [906, 150], [917, 187, 'Grindleford', 48, 860, 'w'], [892, 262], [866, 336], [846, 402],
+    [831, 456, 'Bakewell', 64, 1180, 'e'], [758, 482], [658, 509, 'Monyash', 72, 1350, 's'], [560, 444], [482, 380],
+    [419, 327, 'Buxton', 84, 1560, 'n'], [338, 362], [249, 392, 'Cat and Fiddle', 91, 1790, 's'], [190, 330], [128, 268], [96, 222, 'Bollington', 101, 1940, 'x']
+  ];
+  const ns = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+  // Catmull-Rom through the points, one cubic per segment, so the line looks like a road rather than a polygon
+  const segs = pts.slice(1).map((p2, i) => {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p3 = pts[i + 2] || p2;
+    return `C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
+  });
+  const d = `M${pts[0][0]} ${pts[0][1]}` + segs.join('');
+  const route = $('route'); route.setAttribute('d', d); $('bed').setAttribute('d', d);
+  const L = route.getTotalLength();
+  route.style.strokeDasharray = L;
+
+  const probe = document.createElementNS(ns, 'path'); route.parentNode.append(probe);
+  const offsets = { n: [0, -46, 'middle'], s: [0, 40, 'middle'], e: [18, 8, 'start'], w: [-18, 8, 'end'] };   // name y; the km line sits 22 below it
+  const towns = pts.map((p, i) => [p, i]).filter(([p]) => p[2] && p[5] !== 'x').map(([p, i]) => {
+    probe.setAttribute('d', `M${pts[0][0]} ${pts[0][1]}` + segs.slice(0, i).join(''));
+    const at = i ? probe.getTotalLength() : 0, [dx, dy, anchor] = offsets[p[5]];
+    const g = document.createElementNS(ns, 'g'); g.setAttribute('class', 'town'); g.setAttribute('transform', `translate(${p[0]} ${p[1]})`);
+    g.innerHTML = `<g><circle r="7"/><text x="${dx}" y="${dy}" text-anchor="${anchor}">${p[2]}</text>` +
+      (i ? `<text class="soft km" x="${dx}" y="${dy + 22}" text-anchor="${anchor}">${p[3]} km</text>` : '') + '</g>';
+    $('towns').append(g);
+    return { el: g, at, km: p[3], up: p[4], f: i ? 0 : 1, k: 0.1 + (i % 3) * 0.03 };
+  });
+  probe.remove();
+  towns.push({ at: L, km: 101, up: 1940 });                                       // the finish, for the running figures only
+
+  // faint 5 km grid squares, like an OS map
+  let lines = '';
+  for (let x = 20; x <= 1000; x += 87.5) lines += `<line x1="${x}" y1="20" x2="${x}" y2="580"/>`;
+  for (let y = 20; y <= 580; y += 87.5) lines += `<line x1="20" y1="${y}" x2="1000" y2="${y}"/>`;
+  document.querySelector('.grid').innerHTML = lines;
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.querySelector('.ride'), rider = $('rider'), finish = $('finish'), km = $('km'), up = $('up');
+  let shown = 0, s = 0, v = 0;
+  function tick() {
+    const r = stage.getBoundingClientRect();
+    // the line runs from when the map pins to 85% of the way through, so the finish lands before the section leaves
+    const p = Math.min(1, Math.max(0, -r.top / ((r.height - innerHeight) * 0.85)));
+    shown = still ? 1 : shown + (p - shown) * 0.09;
+    const len = shown * L;
+    route.style.strokeDashoffset = L - len;
+    const head = route.getPointAtLength(len);
+    rider.setAttribute('cx', head.x); rider.setAttribute('cy', head.y);
+    rider.style.opacity = shown > 0.995 ? 0 : 1;
+
+    // running figures: interpolate km and climbing between the towns either side of the head
+    const n = towns.findIndex(t => t.at >= len), b = towns[Math.max(n, 1)], a = towns[Math.max(n, 1) - 1];
+    const t = Math.min(1, (len - a.at) / (b.at - a.at || 1));
+    km.textContent = `${Math.round(a.km + (b.km - a.km) * t)} km`;
+    up.textContent = `${Math.round(a.up + (b.up - a.up) * t).toLocaleString('en-GB')} m`;
+
+    for (const town of towns) if (town.el) {
+      const target = len >= town.at - 4 ? 1 : 0;                                 // shows when the line reaches it, hides on rewind
+      town.f = still ? 1 : town.f + (target - town.f) * town.k;
+      town.el.style.setProperty('--f', town.f.toFixed(3));
+    }
+    // the finish lands on a small spring, so it overshoots and settles
+    const goal = shown > 0.99 ? 1 : 0;
+    if (still) s = goal; else { v = (v + (goal - s) * 0.14) * 0.74; s += v; }
+    finish.style.setProperty('--s', Math.max(0, s).toFixed(3));
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

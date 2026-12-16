@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before and after section</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Granite and Slate (hue 250); Brick is slate turned 150° and marks only the grip and the chosen job */
+  :root { --granite: oklch(0.94 0.007 250); --slate: oklch(0.27 0.035 250); --brick: oklch(0.6 0.16 40); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--granite); color: var(--slate); font: 400 18px/1.55 "Work Sans", system-ui, sans-serif; }
+  ::selection { background: var(--brick); color: var(--granite); }
+  .intro { min-height: 80svh; padding: 8vh 6vw 10vh; display: grid; align-content: space-between; gap: 48px; }
+  .intro .firm { font-size: 16px; font-weight: 500; }
+  .intro h1 { font: 400 clamp(44px, 7vw, 104px)/1 "Libre Caslon Text", Georgia, serif; letter-spacing: -0.03em; max-width: 12ch; text-wrap: balance; }
+  .intro p { max-width: 46ch; margin-top: 24px; color: oklch(0.27 0.035 250 / 0.82); }
+
+  .work { padding: 0 6vw 12vh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 24px; }
+  .jobs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .jobs button { font: 500 16px/1 "Work Sans", sans-serif; color: var(--slate); background: oklch(0.27 0.035 250 / 0.07); border: 0; border-radius: 8px; padding: 14px 20px; cursor: pointer; box-shadow: inset 0 -2px 0 transparent; transition: background-color 150ms, box-shadow 150ms; }
+  .jobs button:hover { background: oklch(0.27 0.035 250 / 0.12); }
+  .jobs button[aria-pressed="true"] { background: var(--slate); color: var(--granite); box-shadow: inset 0 -3px 0 var(--brick); }
+  .jobs button:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+
+  /* The frame: "after" underneath, "before" on top, clipped to the left of the line */
+  .frame { grid-column: 1 / 10; position: relative; aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; background: var(--slate); --v: 50; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .frame .before { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+  /* line and grip sit where the range thumb's centre is: 22px in from each edge, so they never drift apart */
+  .frame { --at: calc(22px + (100% - 44px) * var(--v) / 100); }
+  /* the fake "before": same photo, made flat, damp and tired (picsum has no real before/after pairs) */
+  .before img { filter: grayscale(0.7) sepia(0.25) brightness(0.72) contrast(0.82) blur(1.4px); }
+  .before::after { content: ""; position: absolute; inset: 0; mix-blend-mode: multiply; opacity: 0.85;
+    background: radial-gradient(40% 30% at 30% 80%, oklch(0.4 0.04 120 / 0.55), transparent 70%),
+                radial-gradient(30% 25% at 75% 65%, oklch(0.35 0.03 90 / 0.5), transparent 70%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' viewBox='0 0 1200 800'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .34 0 0 0 0 .28 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") center / cover;
+    -webkit-mask-image: linear-gradient(transparent 25%, #000 60%); mask-image: linear-gradient(transparent 25%, #000 60%); }
+  .before, .after { position: absolute; inset: 0; transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .frame.swap .before, .frame.swap .after { opacity: 0; }
+  .tag { position: absolute; top: 16px; z-index: 2; font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 6px; background: oklch(0.2 0.03 250 / 0.72); color: var(--granite); pointer-events: none; }
+  .tag.b { left: 16px; } .tag.a { right: 16px; }
+  .line { position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: var(--granite); z-index: 2; pointer-events: none; box-shadow: 0 0 0 1px oklch(0.2 0.03 250 / 0.25); }
+
+  .frame input { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: ew-resize; touch-action: pan-y; }
+  .frame input:focus { outline: none; }
+  .frame input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--granite); cursor: ew-resize;
+    background: linear-gradient(90deg, transparent 15px, var(--granite) 15px 17px, transparent 17px 21px, var(--granite) 21px 23px, transparent 23px) center / 40px 14px no-repeat, var(--brick);
+    box-shadow: 0 1px 2px oklch(0.2 0.03 250 / 0.3), 0 4px 12px oklch(0.2 0.03 250 / 0.25); }
+  .frame input::-moz-range-thumb { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--granite); cursor: ew-resize;
+    background: linear-gradient(90deg, transparent 15px, var(--granite) 15px 17px, transparent 17px 21px, var(--granite) 21px 23px, transparent 23px) center / 40px 14px no-repeat, var(--brick); }
+  .frame input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--granite); outline-offset: 3px; }
+  .frame input:focus-visible::-moz-range-thumb { outline: 3px solid var(--granite); outline-offset: 3px; }
+
+  .job { grid-column: 10 / -1; align-self: end; display: grid; gap: 16px; }
+  .job h2 { font: 400 clamp(28px, 2.6vw, 40px)/1.1 "Libre Caslon Text", Georgia, serif; letter-spacing: -0.01em; }
+  .job dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 16px; }
+  .job dt { color: oklch(0.27 0.035 250 / 0.75); }
+  .job dd { font-variant-numeric: tabular-nums; }
+  .note { grid-column: 1 / 10; font-size: 15px; color: oklch(0.27 0.035 250 / 0.78); }
+
+  .outro { background: var(--slate); color: var(--granite); padding: 16vh 6vw; min-height: 70svh; }
+  .outro p { font: 400 clamp(26px, 3vw, 42px)/1.2 "Libre Caslon Text", Georgia, serif; max-width: 26ch; }
+  .outro a { display: inline-block; margin-top: 40px; color: var(--granite); font-size: 18px; text-underline-offset: 4px; padding: 10px 0; }
+  .outro a:focus-visible { outline: 3px solid var(--brick); outline-offset: 4px; border-radius: 4px; }
+  @media (max-width: 900px) { .work { grid-template-columns: minmax(0, 1fr); } .jobs button { padding: 12px 14px; font-size: 15px; } .frame, .job, .note { grid-column: 1 / -1; } .frame { aspect-ratio: 4 / 5; } }
+  @media (prefers-reduced-motion: reduce) { .before, .after, .jobs button { transition: none; } }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <p class="firm">Mersey Vale Paving, Stockport</p>
+    <div>
+      <h1>Same ground, a week later.</h1>
+      <p>Three recent jobs from around Stockport and beyond. Each one is shown from the spot where we took the survey photo, so you can line the two up yourself.</p>
+    </div>
+  </section>
+
+  <section class="work" aria-label="Before and after photos of recent jobs">
+    <div class="jobs" aria-label="Choose a job">
+      <button type="button" aria-pressed="true" data-job="0">Heaton Norris setts</button>
+      <button type="button" aria-pressed="false" data-job="1">Bramhall path</button>
+      <button type="button" aria-pressed="false" data-job="2">Formby sleeper walk</button>
+    </div>
+
+    <div class="frame">
+      <!-- "Before" is faked: picsum has no real pairs, so it's the same photo greyed, darkened, blurred a little and dirtied with a noise and moss overlay -->
+      <div class="after"><img alt="" width="1200" height="800"></div>
+      <div class="before"><img alt="" width="1200" height="800"></div>
+      <span class="tag b">Before</span><span class="tag a">After</span>
+      <span class="line"></span>
+      <input type="range" min="0" max="100" value="50" step="1" aria-label="Compare before and after: slide left to show more of the finished job" aria-valuetext="50% before">
+    </div>
+
+    <div class="job" aria-live="polite">
+      <h2></h2>
+      <dl></dl>
+    </div>
+    <p class="note">Drag the line across the photo, or tab to it and use the arrow keys, to compare the job before and after.</p>
+  </section>
+
+  <section class="outro">
+    <p>We survey within ten miles of Stockport for free, and send a fixed price in writing within three working days.</p>
+    <a href="#">Book a survey: 0161 480 2276</a>
+  </section>
+
+<script>
+  // ponytail: a native range input does the dragging, touch and keyboard; CSS clips the top photo to its value, no library
+  const jobs = [
+    { id: 322, title: 'Granite setts relaid on a back lane, Heaton Norris', alt: 'a narrow lane of grey granite setts between old walls',
+      facts: [['Area', '64 m²'], ['Material', 'Reclaimed granite setts'], ['Time on site', '6 days'], ['Price', '£7,450']] },
+    { id: 255, title: 'Resin-bound path to the garden trees, Bramhall', alt: 'a straight resin-bound gravel path across a lawn',
+      facts: [['Area', '38 m²'], ['Material', 'Resin-bound gravel, silver'], ['Time on site', '3 days'], ['Price', '£3,120']] },
+    { id: 606, title: 'Oak sleeper walk through the dunes, Formby', alt: 'a path of timber sleepers through dune grass towards the sea',
+      facts: [['Length', '42 m'], ['Material', 'Green oak sleepers'], ['Time on site', '4 days'], ['Price', '£4,380']] }
+  ];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = document.querySelector('.frame'), range = frame.querySelector('input');
+  const imgs = frame.querySelectorAll('img'), job = document.querySelector('.job');
+  const buttons = document.querySelectorAll('.jobs button');
+
+  function setV(v) {
+    frame.style.setProperty('--v', v);
+    range.setAttribute('aria-valuetext', `${Math.round(v)}% before`);
+  }
+  range.addEventListener('input', () => { stopHint(); setV(range.value); });
+
+  function show(i) {
+    const j = jobs[i];
+    for (const img of imgs) { img.src = `https://picsum.photos/id/${j.id}/1200/800`; img.alt = img.closest('.before') ? '' : j.alt; }
+    job.querySelector('h2').textContent = j.title;
+    job.querySelector('dl').innerHTML = j.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  }
+  buttons.forEach((b, i) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    if (still) return show(i);
+    frame.classList.add('swap');                                   // fade out, swap, fade back in once the new photo is ready
+    setTimeout(() => { show(i); imgs[0].decode().catch(() => {}).then(() => frame.classList.remove('swap')); }, 300);
+  }));
+  show(0);
+
+  // A single hint the first time the frame scrolls into view: the line eases from 82 to 50 so people see it moves.
+  let hint = null;
+  function stopHint() { if (hint) cancelAnimationFrame(hint); hint = null; }
+  if (!still) {
+    setV(82); range.value = 82;
+    new IntersectionObserver((entries, io) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = now => {
+        const t = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - t, 3);
+        const v = 82 - 32 * e; setV(v); range.value = v;
+        hint = t < 1 ? requestAnimationFrame(step) : null;
+      };
+      hint = requestAnimationFrame(step);
+    }, { threshold: 0.6 }).observe(frame);
+  }
+</script>
+</body>
+</html>

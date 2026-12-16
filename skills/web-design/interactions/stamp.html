@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paid stamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Slate, Ink, and Postbox red (ink's hue 255 turned 135° round the wheel) */
+  :root { --slate: oklch(0.93 0.012 240); --ink: oklch(0.27 0.06 255); --red: oklch(0.53 0.2 25); --muted: oklch(0.46 0.04 255); --sheet: oklch(0.99 0.004 240); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--slate); color: var(--ink); font: 400 16px/1.55 "Work Sans", system-ui, sans-serif; padding: 8vh 6vw; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; overflow-x: clip; }
+  .wrap { display: grid; grid-template-columns: 1fr 1.25fr; gap: 6vw; align-items: center; max-width: 1180px; }
+  h1 { font: 400 clamp(38px, 4.6vw, 66px)/1.02 "Libre Caslon Text", Georgia, serif; letter-spacing: -0.02em; max-width: 11ch; }
+  .lede { max-width: 36ch; margin-top: 20px; color: var(--muted); }
+
+  .invoice { position: relative; padding: 36px 36px 30px; border-radius: 6px; background: var(--sheet);
+             box-shadow: 0 1px 2px oklch(0.27 0.06 255 / 0.08), 0 18px 44px -18px oklch(0.27 0.06 255 / 0.3); }
+  .top { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 22px; border-bottom: 1px solid oklch(0.27 0.06 255 / 0.14); }
+  .firm { font: 700 20px/1.2 "Libre Caslon Text", Georgia, serif; }
+  .small { font-size: 14px; color: var(--muted); }
+  .num { text-align: right; }
+  .num strong { display: block; font-weight: 600; font-size: 15px; color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  td { padding: 9px 0; vertical-align: top; }
+  td:last-child { text-align: right; padding-left: 16px; white-space: nowrap; }
+  tr + tr td { border-top: 1px solid oklch(0.27 0.06 255 / 0.08); }
+  tfoot td { color: var(--muted); padding: 4px 0; border: 0 !important; }
+  tfoot tr:last-child td { color: var(--ink); font-weight: 600; font-size: 18px; padding-top: 12px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; padding-top: 20px; border-top: 1px solid oklch(0.27 0.06 255 / 0.14); }
+  .note { font-size: 14px; color: var(--muted); }
+
+  button { font: 600 16px/1 "Work Sans", sans-serif; height: 48px; padding: 0 24px; border-radius: 999px; cursor: pointer; border: 0;
+           transition: background-color 0.15s ease-out, transform 0.12s ease-out; }
+  button:active { transform: scale(0.97); }
+  button:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  .pay { background: var(--ink); color: var(--sheet); }
+  .pay:hover { background: oklch(0.34 0.07 255); }
+  .undo { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px oklch(0.27 0.06 255 / 0.3); }
+  .undo:hover { background: oklch(0.27 0.06 255 / 0.06); }
+  [hidden] { display: none; }
+
+  /* The stamp: double ruled box, rotated, rough-edged by the SVG filter below */
+  .stamp { position: absolute; top: 44%; left: 50%; width: max-content; pointer-events: none; color: var(--red);
+           translate: -50% -50%; rotate: -11deg; opacity: 0; filter: url(#ink); mix-blend-mode: multiply; }
+  .stamp > div { border: 5px solid currentColor; border-radius: 10px; padding: 6px; }
+  .stamp > div > div { border: 2px solid currentColor; border-radius: 5px; padding: 10px 26px 12px; text-align: center; }
+  .stamp b { display: block; font: 700 64px/1 "Libre Caslon Text", Georgia, serif; letter-spacing: 0.02em; }
+  .stamp span { display: block; font: 600 15px/1.2 "Work Sans", sans-serif; margin-top: 6px; }
+  .stamp.on { opacity: 0.9; }
+
+  @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) {
+    body { padding: 6vh 16px; }
+    .invoice { padding: 24px 20px; }
+    .num { text-align: left; }
+    .stamp b { font-size: 46px; }
+  }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 2.55" result="holes"/>
+      <feComposite in="rough" in2="holes" operator="in"/>
+    </filter>
+  </svg>
+
+  <div class="wrap">
+    <div>
+      <h1>Invoices, Brannigan Joinery</h1>
+      <p class="lede">A paid stamp comes down on the invoice with a short, heavy landing, and the sheet shudders under it. It is the one moment in a bookkeeping app that should feel like something happened.</p>
+    </div>
+
+    <article class="invoice" aria-labelledby="inv-title">
+      <div class="top">
+        <div>
+          <div class="firm">Brannigan Joinery</div>
+          <p class="small">Unit 4, Wassand Street, Hull HU3 4AL<br>01482 225 918</p>
+        </div>
+        <div class="num small"><strong id="inv-title">Invoice 0417</strong>Issued 2 December 2026<br><span id="due">Due 30 December 2026</span></div>
+      </div>
+      <p class="small" style="margin-top:18px">To Ruth Okafor, 14 Westbourne Avenue, Hull HU5 3HX</p>
+      <table>
+        <tbody>
+          <tr><td>Oak stair balustrade, 14 spindles, made and fitted</td><td>£1,840.00</td></tr>
+          <tr><td>Two box sash windows overhauled, new cords and draught strip</td><td>£620.00</td></tr>
+          <tr><td>Materials: European oak, brass sash fittings</td><td>£412.50</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td>Subtotal</td><td>£2,872.50</td></tr>
+          <tr><td>VAT at 20%</td><td>£574.50</td></tr>
+          <tr><td>Total</td><td>£3,447.00</td></tr>
+        </tfoot>
+      </table>
+      <div class="foot">
+        <p class="note" role="status" aria-live="polite">Press "Mark as paid" to stamp it, then "Undo" to lift it off.</p>
+        <button class="pay" type="button">Mark as paid</button>
+        <button class="undo" type="button" hidden>Undo</button>
+      </div>
+      <div class="stamp" aria-hidden="true"><div><div><b>Paid</b><span>16 Dec 2026, bank transfer</span></div></div></div>
+    </article>
+  </div>
+
+<script>
+  // ponytail: two Web Animations, no library. The stamp falls with an ease-in (fastest at contact, no settle),
+  // and on contact the sheet gets a decaying shake, each swing smaller than the last
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const card = document.querySelector('.invoice'), stamp = card.querySelector('.stamp');
+  const pay = card.querySelector('.pay'), undo = card.querySelector('.undo');
+  const note = card.querySelector('.note'), due = card.querySelector('#due');
+
+  function mark() {
+    pay.hidden = true; undo.hidden = false; undo.focus();
+    note.textContent = 'Marked as paid. Ruth gets a receipt by email.';
+    due.textContent = 'Paid 16 December 2026';
+    stamp.classList.add('on');
+    if (still) return;
+    stamp.animate([
+      { scale: 1.6, opacity: 0 },
+      { scale: 1.3, opacity: 0.9, offset: 0.4 },
+      { scale: 1, opacity: 0.9 },
+    ], { duration: 190, easing: 'cubic-bezier(0.7, 0, 0.9, 0.5)' })
+      .finished.then(() => card.animate([
+        { transform: 'none' },
+        { transform: 'translate(-5px, 3px) rotate(-0.5deg)' },
+        { transform: 'translate(4px, -2px) rotate(0.35deg)' },
+        { transform: 'translate(-2px, 1px) rotate(-0.15deg)' },
+        { transform: 'translate(1px, 0)' },
+        { transform: 'none' },
+      ], { duration: 320, easing: 'ease-out' }));
+  }
+
+  function lift() {
+    undo.hidden = true; pay.hidden = false; pay.focus();
+    note.textContent = 'Stamp lifted. The invoice is unpaid again.';
+    due.textContent = 'Due 30 December 2026';
+    stamp.classList.remove('on');                           // end state first, so a quick re-stamp can't be undone by a late callback
+    if (still) return;
+    // exits are shorter than entrances: the stamp lifts up and away
+    stamp.animate([{ scale: 1, opacity: 0.9 }, { scale: 1.25, opacity: 0 }], { duration: 150, easing: 'ease-in' });
+  }
+
+  pay.addEventListener('click', mark);
+  undo.addEventListener('click', lift);
+</script>
+</body>
+</html>

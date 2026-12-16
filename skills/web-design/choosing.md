@@ -1,17 +1,71 @@
 # Choosing: brief → site type → skills, look and motion
 
-Read this once at the start of a build or review, before any other reference file. It decides which skills run and which pattern files are worth opening, so the rest stays unread.
+Read this once at the start of a build or review, before any other reference file. Section 1 makes the brief; the rest decides which skills run and which pattern files are worth opening, so everything else stays unread.
 
-## 1. Read the situation (two minutes, then commit)
+## 1. The brief
 
-Answer these four in the plan, one line each:
+Do these in order and write each step's answer in the plan, briefly. They take a few minutes, and they're what stops every build turning out the same. Don't open a pattern file until step 1d.
 
-1. **What is it, and what's the one job?** (sell a product, get an application, book a table, show a portfolio, answer a question on a dashboard)
-2. **Who arrives, from where, on what?** Paid traffic on a phone needs speed and one action above the fold. Someone browsing a portfolio on a laptop can take a signature moment.
-3. **What already exists?** Brand colours, logo, fonts, photos, a live site. Keep what's real and working. A good existing site gets triaged (ui-polish "Triage first"), never redesigned for the sake of it.
-4. **What would a great site of this type do that a generic one wouldn't?** Name it. That becomes the Signature.
+### 1a. Facts
+- **The one job** (sell, apply, book, call, read) and the one number that would show it worked.
+- **Who arrives, from where, on what.** Paid traffic on a phone needs speed and the action above the fold. A portfolio visitor on a laptop can take a signature moment.
+- **What already exists:** brand colours, logo, fonts, photos, a live site, real figures. Keep what's real and working. A good existing site gets triaged (ui-polish "Triage first"), never redesigned for the sake of it.
+- **Constraints:** legal text, pay transparency, accessibility duty, speed budget, who has to sign it off.
+- **Unknowns.** If one blocks the design (no photos, no pay, no product), ask up to three questions in one message. Otherwise state the assumption and carry on.
+
+### 1b. Name the defaults
+Write what an AI would make for this brief, one line per axis: page shape, hero, ground, type pair, accent use, signature effect, section list, opening line. These are **banned** unless a fact from 1a demands one, and then you name the fact. The tells in ui-polish §1 are banned whatever the brief says.
+
+### 1c. Collect the world
+List 6 to 10 concrete things from the subject's real world that a visitor would recognise: materials, objects, signage, tools, documents, places, light, how customers talk. Take them from the brief, the existing site and the client's photos, or ask. Moods like "luxury" or "modern" don't count.
+
+Every major choice has to trace back to one item:
+- **Ground:** the colour of their wall, night, water, workwear or product.
+- **Type:** the lettering in their world, such as van livery, a menu board, packaging or a timetable.
+- **Layout shape:** how their visitors move through the real thing.
+- **Signature:** one detail only they'd have.
+- **Motion:** how things move in their world: heavy, quick, drifting, mechanical.
+
+### 1d. Two directions, different in kind
+Name each in three plain words. For each, give:
+- the world item it's built on
+- the page shape ([`layouts.md`](layouts.md))
+- the hero ([`catalogue.md`](catalogue.md))
+- the type pair ([`type.md`](type.md))
+- the ground ([`grounds.md`](grounds.md))
+- the signature
+- the motion budget
+
+The two must differ on at least four of these; a colour swap doesn't make a second direction. Say which defaults from 1b each one beats. Use the library ids so the history can compare them.
+
+### 1e. Check the history
+Run `python scripts/history.py check` with both directions' ids (see the script's help). A direction that shares more than two axes with any of the last five builds gets redone on those axes. Then do the mirror test: would a different client in the same category get this exact combination? If so, change the axis that gives it away.
+
+### 1f. Critique, then pick
+Score both directions 1 to 5 on:
+- **Fit to the job**
+- **Specificity:** could it only belong to this client?
+- **Hierarchy:** one thing first
+- **Restraint:** one signature
+- **Build risk:** can it be built well in the time?
+- **Speed and access for this audience**
+
+Pick the higher score; on a tie, pick the more specific one. Write one sentence on why, using a fact from 1a. On new builds, show the user the facts, the two directions and your pick, then wait.
+
+### 1g. After the build
+Record the build with `python scripts/history.py add ...`, then run the fresh-eyes check (ui-review step 4).
 
 If the brief and the existing site disagree (the brief says "bold", the brand is quiet navy), follow the brand and push the brief's idea into one moment. Say so in the plan.
+
+### How a good designer works, beyond the rules
+- **Write the real content first**: the headline, the proof, the price. Then design the container around it. Lorem ipsum hides the hard decisions.
+- **Keep a cut list.** What you chose to leave out is part of the design, so write it in the plan.
+- **One big contrast of scale per screen:** something very large next to something very small. Even sizes look templated.
+- **Design the worst case first:** the phone, the longest title, no photo, one result.
+- **Every element answers "who needs this, and when?"** If nobody can say, it goes.
+- **Make one thing better than it needs to be** and keep everything else quiet.
+- **Borrow structure from life, not from other websites:** how a paver quotes, how a gym logs a set.
+- **Leave one visible decision a template never would:** a crop, an alignment, colour in just one place. That's what makes a person feel a person made it.
 
 ## 2. Site types
 
@@ -62,4 +116,9 @@ Open these only when you need inspiration or a component the pattern library doe
 - **Originkit**: animated backgrounds and components.
 - **Use & Modify** (usemodify.com): open-source display typefaces with character.
 - **Kawaii text animation** (kawaii design): text animation snippets (typewriter, scale-in) with code.
-- Your own pattern library in this skill folder comes first: it's tested.
+- **React Bits** (reactbits.dev): animated React components, including text effects, 3D card galleries and backgrounds.
+- **KokonutUI** (kokonutui.com): ready-made React/Tailwind cards and small interactive pieces.
+- **Watermelon UI** (ui.watermelon.sh): free full-page layouts and hero templates. Use them for structure ideas only, because their styling is the generic look this skill avoids.
+- **Apache ECharts** (echarts.apache.org): a chart library for when a dashboard needs more than hand-built SVG, such as globes, racing bars, large datasets or zoom and brush. Only for ui-dashboards and data-led pages.
+- **Anime.js** (animejs.com): an animation timeline library for sequences too complex for CSS and the Web Animations API. Reach for it only after those, because it adds weight (ui-speed).
+- Your own pattern library in this skill folder comes first: it's tested, has no dependencies and follows these rules.

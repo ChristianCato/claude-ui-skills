@@ -9,7 +9,7 @@ A landing page gets a few seconds. It should have one clear subject, a surface t
 
 ## How to use this skill
 
-**Start with [`choosing.md`](choosing.md).** It turns the brief and any existing site into a site type, the skills to run, a motion budget and the effects that fit. Then open only the pattern files those choices need.
+**Start with [`choosing.md`](choosing.md).** Its section 1 is the brief: facts, the defaults to ban, the subject's world, two directions different in kind, a history check and a critique. The rest gives the site type, the skills to run, a motion budget and the effects that fit. The libraries it points to ([`layouts.md`](layouts.md), [`type.md`](type.md), [`grounds.md`](grounds.md), [`catalogue.md`](catalogue.md)) are opened only at brief step 1d.
 
 **Write a direction before the plan block:** Product; Character (two or three concrete words, with "clean", "modern", "sleek", "minimal" and "premium" banned); World (the place or material that tints the neutrals); Moments (one or two places colour lives); Signature (one small detail only this product would have). Show it and wait for a reply on new builds.
 
@@ -89,7 +89,7 @@ Rules for all of them:
 
 ## 5. Choosing patterns: inventory, score, test
 
-The library has 26 working patterns in five folders next to this skill: [`heroes/`](heroes/), [`navigation/`](navigation/), [`sections/`](sections/), [`interactions/`](interactions/) and [`footers/`](footers/). [`catalogue.md`](catalogue.md) says what each one needs, what it suits and when to avoid it. **Read the catalogue before choosing anything.**
+The library has 32 working patterns in five folders next to this skill: [`heroes/`](heroes/), [`navigation/`](navigation/), [`sections/`](sections/), [`interactions/`](interactions/) and [`footers/`](footers/). [`catalogue.md`](catalogue.md) says what each one needs, what it suits and when to avoid it. **Read the catalogue before choosing anything.**
 
 **Why this section exists:** left alone, Claude picks the first pattern it reads on every shelf, every time, so every site ends up with the same hero, nav and footer. The order of a list is not a recommendation. The steps below make the choice come from the project instead.
 
@@ -122,7 +122,7 @@ Section transitions are optional: use zero, one or two, and only where a section
 
 ### Step 3: keep a history
 
-Append the choices to `~/.claude/web-design-history.md` (create it if it doesn't exist), one line per project: date, project, and the pattern chosen for each slot. Read the last three lines before scoring, for the freshness criterion. If the file can't be written (a cloud or sandboxed session), say so and skip this step.
+Run `python scripts/history.py check` with the ids for every axis (page shape, hero, ground, type, accent, signature, motion, nav, footer) before committing to a plan. It flags any build in the last five that shares more than two axes, and any id used in three of the last ten builds. After the build, run `python scripts/history.py add --project "<name>"` with the same ids. The history lives in `~/.claude/web-design-history.jsonl` and covers every project, so the same picks can't follow you from client to client. If the file can't be written (a cloud or sandboxed session), say so and keep the ids in the plan instead.
 
 ### Step 4: test the top two
 

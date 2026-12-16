@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media-switch hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Peat (neutral, dark: wet moorland, hue 70), Mist (light, for type), Heather (accent: 70 + 255 = 325, ling in August) */
+  :root { --peat: oklch(0.2 0.025 70); --mist: oklch(0.96 0.008 100); --heather: oklch(0.74 0.13 325); --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--peat); color: var(--mist); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--mist); outline-offset: 3px; border-radius: 6px; }
+
+  .hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; display: grid; grid-template-columns: 1fr minmax(320px, 30vw); align-items: end; gap: 6vw; padding: 0 5vw 7vh; }
+  /* One grade for every photo (a little less saturated, so the greens sit with Peat).
+     Every route photo is in the page from the start, stacked. Only the active one is sharp and opaque */
+  .media { position: absolute; inset: 0; }
+  .media img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; filter: blur(18px) saturate(0.8); transform: scale(1.06);
+    transition: opacity 0.7s var(--ease), filter 0.9s var(--ease), transform 1.4s var(--ease);
+  }
+  .media img.on { opacity: 1; filter: blur(0) saturate(0.8); transform: scale(1); }
+  /* One-sided scrim: the copy and the list sit on the calm, dark bottom of every photo */
+  .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, oklch(0.2 0.025 70 / 0.94) 0%, oklch(0.2 0.025 70 / 0.78) 40%, transparent 72%),
+                linear-gradient(to bottom, oklch(0.2 0.025 70 / 0.65), transparent 24%); }
+  .bar, .copy, .routes { position: relative; z-index: 1; }
+  .bar { position: absolute; top: 0; left: 0; right: 0; padding: 28px 5vw; display: flex; justify-content: space-between; font-size: 15px; }
+  .bar a { text-decoration: none; margin-left: 28px; }
+
+  h1 { font: 400 clamp(48px, 7vw, 116px)/1 Newsreader, Georgia, serif; letter-spacing: -0.025em; text-wrap: balance; }
+  h1 span { display: block; }
+  h1 .l2 { margin-top: 12px; font: 400 clamp(20px, 1.8vw, 28px)/1.3 "Hanken Grotesk", sans-serif; letter-spacing: 0; color: oklch(0.88 0.01 100); }
+  .note { margin-top: 24px; max-width: 40ch; font-size: 15px; color: oklch(0.86 0.01 100); }
+
+  .routes { list-style: none; padding: 0; }
+  .routes button {
+    all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 56px; padding: 10px 0 10px 20px;
+    display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 16px; position: relative;
+    border-top: 1px solid oklch(0.96 0.008 100 / 0.18); color: oklch(0.84 0.01 100);
+    transition: color 0.18s var(--ease);
+  }
+  .routes li:last-child button { border-bottom: 1px solid oklch(0.96 0.008 100 / 0.18); }
+  .routes button::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 22px; margin-top: -11px; border-radius: 2px;
+    background: var(--heather); transform: scaleY(0); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .routes button:hover, .routes button[aria-pressed="true"] { color: var(--mist); }
+  .routes button[aria-pressed="true"]::before { transform: scaleY(1); }
+  .routes button:focus-visible { outline: 2px solid var(--mist); outline-offset: 2px; border-radius: 4px; }
+  .routes .name { font: 400 24px/1.2 Newsreader, Georgia, serif; }
+  .routes .meta { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  .dates { padding: 16vh 5vw 12vh; display: grid; grid-template-columns: 1fr 2fr; gap: 6vw; }
+  .dates h2 { font: 400 clamp(40px, 4vw, 60px)/1 Newsreader, Georgia, serif; letter-spacing: -0.02em; }
+  .dates p { margin-top: 16px; max-width: 38ch; color: oklch(0.86 0.01 100); }
+  .dates ul { list-style: none; padding: 0; border-top: 1px solid oklch(0.96 0.008 100 / 0.15); }
+  .dates li { display: grid; grid-template-columns: 10ch 1.6fr 1fr auto; gap: 24px; padding: 18px 0; border-bottom: 1px solid oklch(0.96 0.008 100 / 0.15); font-variant-numeric: tabular-nums; }
+  .dates li span:nth-child(3) { color: oklch(0.86 0.01 100); }
+  footer { padding: 0 5vw 6vh; font-size: 14px; color: oklch(0.8 0.01 100); }
+
+  @media (prefers-reduced-motion: reduce) { .media img, .routes button, .routes button::before { transition: none; } }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; padding-bottom: 5vh; align-content: end; }
+    .hero::after { background: linear-gradient(to top, oklch(0.2 0.025 70 / 0.95) 0%, oklch(0.2 0.025 70 / 0.8) 50%, transparent 80%),
+                                linear-gradient(to bottom, oklch(0.2 0.025 70 / 0.65), transparent 24%); }
+    h1 { font-size: 44px; } .note { display: none; }
+    .routes button { min-height: 48px; } .routes .name { font-size: 20px; }
+    .bar nav { display: none; }
+    .dates { grid-template-columns: 1fr; }
+    .dates li { grid-template-columns: 1fr auto; } .dates li span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .dates li span:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div class="media" aria-hidden="true">
+      <img class="on" src="https://picsum.photos/id/1018/1920/1200" alt="">
+      <img src="https://picsum.photos/id/1016/1920/1200" alt="">
+      <img src="https://picsum.photos/id/28/1920/1200" alt="">
+      <img src="https://picsum.photos/id/478/1920/1200" alt="">
+      <img src="https://picsum.photos/id/353/1920/1200" alt="">
+    </div>
+    <header class="bar"><strong>Lose Hill Walking Holidays</strong><nav><a href="#dates">Dates</a><a href="#">Where you stay</a><a href="#">Contact</a></nav></header>
+
+    <div class="copy">
+      <h1 aria-live="polite"><span class="l1">Along the Great Ridge</span><span class="l2">Mam Tor to Lose Hill, then down to the pub in Hope</span></h1>
+      <p class="note">Hover or tap a route on the list: the photo and the headline change to match it.</p>
+    </div>
+
+    <ul class="routes" aria-label="Routes">
+      <li><button type="button" aria-pressed="true" data-i="0" data-l1="Along the Great Ridge" data-l2="Mam Tor to Lose Hill, then down to the pub in Hope"><span class="name">The Great Ridge</span><span class="meta">14 km, 2 nights</span></button></li>
+      <li><button type="button" aria-pressed="false" data-i="1" data-l1="Stanage at sundown" data-l2="Four miles of gritstone edge above Hathersage"><span class="name">Stanage Edge</span><span class="meta">16 km, 2 nights</span></button></li>
+      <li><button type="button" aria-pressed="false" data-i="2" data-l1="Down through Dovedale" data-l2="Thorpe Cloud, the stepping stones and Milldale"><span class="name">Dovedale</span><span class="meta">18 km, 3 nights</span></button></li>
+      <li><button type="button" aria-pressed="false" data-i="3" data-l1="The old line to Bakewell" data-l2="Monsal Trail tunnels and viaduct, flat all the way"><span class="name">Monsal Trail</span><span class="meta">14 km, 2 nights</span></button></li>
+      <li><button type="button" aria-pressed="false" data-i="4" data-l1="Onto the Kinder plateau" data-l2="Up Jacob's Ladder from Edale, back by Grindsbrook"><span class="name">Kinder Scout</span><span class="meta">20 km, 3 nights</span></button></li>
+    </ul>
+  </section>
+
+  <section class="dates" id="dates">
+    <div>
+      <h2>Next departures</h2>
+      <p>Bags moved between inns each morning, maps and a packed lunch from the Old Hall, and a lift back to Hope station at the end.</p>
+    </div>
+    <ul>
+      <li><span>Fri 9 Apr</span><span>The Great Ridge</span><span>4 places left</span><span>£385</span></li>
+      <li><span>Mon 19 Apr</span><span>Dovedale</span><span>9 places left</span><span>£540</span></li>
+      <li><span>Fri 30 Apr</span><span>Kinder Scout</span><span>2 places left</span><span>£565</span></li>
+      <li><span>Sat 8 May</span><span>Monsal Trail</span><span>11 places left</span><span>£360</span></li>
+    </ul>
+  </section>
+  <footer>Lose Hill Walking Holidays, Castleton Road, Hope, Derbyshire S33 6RD. Prices per person, sharing. Photos: Unsplash via Picsum.</footer>
+
+<script>
+  // ponytail: all five photos load up front and CSS transitions do the blur-to-sharp crossfade;
+  // JS only flips a class, aria-pressed and the two headline lines. Fine for five images, lazy-load if the list grows.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const imgs = document.querySelectorAll('.media img'), buttons = document.querySelectorAll('.routes button');
+  const l1 = document.querySelector('h1 .l1'), l2 = document.querySelector('h1 .l2');
+  let current = 0;
+
+  function show(b) {
+    const i = +b.dataset.i;
+    if (i === current) return;
+    current = i;
+    imgs.forEach((img, n) => img.classList.toggle('on', n === i));
+    buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
+    l1.textContent = b.dataset.l1; l2.textContent = b.dataset.l2;
+    if (still) return;
+    // the second line trails the first by 90 ms, both rise out of a soft blur with a little overshoot
+    [l1, l2].forEach((el, n) => el.animate(
+      [{ opacity: 0, transform: 'translateY(0.35em)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+      { duration: 620, delay: n * 90, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)', fill: 'backwards' }));
+  }
+  buttons.forEach(b => {
+    b.addEventListener('click', () => show(b));            // taps on touch, Enter and Space on a keyboard
+    b.addEventListener('focus', () => show(b));
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(b); });
+  });
+</script>
+</body>
+</html>

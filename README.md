@@ -53,19 +53,21 @@ The checks fix a page once it exists. This decides what the page is before any c
 
 ### How it chooses
 
-It starts from the brief. [`choosing.md`](skills/web-design/choosing.md) has Claude answer four questions: what's the one job, who arrives and on what, what already exists, and what a great site of this type would do. That gives a site type (recruitment campaign, local service, SaaS, shop, portfolio, launch, venue, editorial, app screen or dashboard). The type decides which skills run, how much motion the page can carry and which effects suit it. Claude only opens the pattern files those choices need, so it doesn't spend tokens on the rest.
+It starts from a brief that's built to stop builds looking the same. Claude writes down the facts and then names what an AI would make for this brief, which is banned from then on. It lists 6 to 10 real things from the client's world (their van livery, their materials, how their customers talk), and every major choice has to trace back to one of them. Then it sketches two directions that differ in kind, using a library of [15 page shapes](skills/web-design/layouts.md), [15 type pairings](skills/web-design/type.md) and [16 grounds](skills/web-design/grounds.md). It also checks both against a history of every build you've made, across all projects: a direction that shares more than two choices with any of the last five, or reuses something you've picked three times lately, gets redone. Claude scores the two directions, picks one with a reason tied to the brief and shows you before building.
+
+[`choosing.md`](skills/web-design/choosing.md) then maps the site type (recruitment campaign, local service, SaaS, shop, portfolio, launch, venue, editorial, app screen or dashboard) to the skills that run, how much motion the page can carry and which effects suit it. Claude only opens the files those choices need.
 
 
 The first time I let Claude loose on the library, every site came back with the same five patterns: whichever was listed first on each shelf. So choosing is now a process, not a glance:
 
 1. **Inventory.** Before looking at any pattern, Claude writes down what the project actually has (one great product photo, thirty venue shots, real numbers, a strong statement, nothing at all), two words of personality, the page's one goal and whether the audience is on phones.
-2. **Score every pattern.** [`catalogue.md`](skills/web-design/catalogue.md) says what each of the 26 needs, suits and should avoid. A pattern whose needs aren't met is out, however good it looks. The rest are scored on fit and the table goes in the plan, rejections included.
+2. **Score every pattern.** [`catalogue.md`](skills/web-design/catalogue.md) says what each of the 32 needs, suits and should avoid. A pattern whose needs aren't met is out, however good it looks. The rest are scored on fit and the table goes in the plan, rejections included.
 3. **Remember.** Choices go into a history file so the same picks don't repeat across projects.
 4. **Test the top two.** For the hero and the signature moment, Claude builds both with the real content and opens them in [`compare.html`](skills/web-design/compare.html), a side-by-side view with synced scrolling at desktop and phone width. It judges them on five questions (clear in a second, readable throughout, says something about this brand, smooth, works with reduced motion) and brings you both with a recommendation.
 
 ### The demo library
 
-My first version of this skill described each effect in a sentence, and what came back was flat: letters that sat there, blurs that didn't blur anything. So every pattern now has a working page, one HTML file each with no libraries, that Claude copies and adapts. There are 26 of them, plus the dashboard and the report card. These are recordings of one from each shelf.
+My first version of this skill described each effect in a sentence, and what came back was flat: letters that sat there, blurs that didn't blur anything. So every pattern now has a working page, one HTML file each with no libraries, that Claude copies and adapts. There are 32 of them, plus the dashboard and the report card. These are recordings of one from each shelf.
 
 <table>
 <tr>
@@ -155,7 +157,7 @@ Each skill is one Markdown file. Every rule is a default, and the skills tell Cl
 claude-ui-skills/
 ├── skills/
 │   ├── ui-review/          SKILL.md, report-template.html
-│   ├── web-design/         SKILL.md, choosing.md, catalogue.md, compare.html, plus heroes/ navigation/ sections/ interactions/ footers/
+│   ├── web-design/         SKILL.md, choosing.md, layouts.md, type.md, grounds.md, catalogue.md, scripts/history.py, compare.html, plus heroes/ navigation/ sections/ interactions/ footers/
 │   ├── ui-dashboards/      SKILL.md, example.html
 │   ├── ui-polish/          SKILL.md
 │   ├── ui-copy/            SKILL.md

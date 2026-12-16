@@ -119,6 +119,10 @@ Use these in brief step 1d when the library runs out, matched to the slot you're
 | Animated text and backgrounds | React Bits (reactbits.dev), Kawaii text animation, Originkit | Text effects, 3D card galleries, animated backgrounds; rebuild in CSS or canvas |
 | Components (cards, menus, pickers) | 21st.dev, KokonutUI (kokonutui.com) | Ready components with prompts; 21st.dev also has an MCP if the user installs it |
 | Display type with character | Use & Modify (usemodify.com) | Open-source display faces; check the licence and self-host |
+| Footers | Details (about 400 footers curated by @kopp; link in their Instagram bio), Footer.design (footer.design) | Real footers by type and style, for the closing signature moment |
+| Design-system rules to borrow | Hallmark (usehallmark.com, github.com/Nutlope/hallmark), Unslop (github.com/heydamir/unslop) | Named themes, gates and tells; this set already folds in their core rules, so go back to them for a theme or a check |
+| Component system with app parts | Astryx (astryx.atmeta.com) | Meta's open-source, agent-ready design system (190+ components) for apps and internal tools, not for marketing pages |
+| Line and hairline animation | Hairline (a Claude skill: "the ten rules") | Clean line animations: hit areas don't move, stagger by distance; use alongside line-draw |
 | Charts beyond hand-built SVG | Apache ECharts (echarts.apache.org) | Globes, racing bars, big datasets, zoom and brush; ui-dashboards and data pages only |
 | Complex motion timelines | Anime.js (animejs.com) | Sequences that CSS and the Web Animations API can't manage; it adds weight (ui-speed) |
 

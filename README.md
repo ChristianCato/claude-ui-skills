@@ -151,6 +151,8 @@ Or call one by name, like `/web-design` or `/ui-polish`. For the whole set, scor
 
 ## Make them yours
 
+To add a demo, drop its HTML file into the right shelf, add a row to `catalogue.md` and an entry to the gallery in `index.html`. Then run `node tools/record-preview.mjs <shelf>/<name>` to record its preview. Demos that need hovering, dragging or clicking to show what they do get a short script in that file; everything else gets a slow scroll.
+
 Each skill is one Markdown file. Every rule is a default, and the skills tell Claude it can break one when there's a clear reason. If your team has its own spacing scale, banned words or tone of voice, edit the matching `SKILL.md` and the next review follows your rules.
 
 ```
@@ -164,6 +166,7 @@ claude-ui-skills/
 │   ├── ui-responsive/      SKILL.md
 │   ├── ui-accessibility/   SKILL.md
 │   └── ui-speed/           SKILL.md
+├── tools/                  record-preview.mjs: records a demo's animated gallery preview (Chrome + ffmpeg)
 ├── index.html              the gallery at christiancato.github.io/claude-ui-skills
 ├── assets/                 images and recordings for this page
 └── .claude-plugin/         plugin and marketplace manifests

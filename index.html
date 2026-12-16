@@ -83,8 +83,22 @@
   .shelf-head h3 { font: 400 30px/1.1 Newsreader, Georgia, serif; letter-spacing: -0.02em; }
   .shelf-head a { font-size: 15px; color: var(--muted); text-decoration: none; }
   .shelf-head a:hover { color: var(--ink); }
-  .row { scrollbar-width: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 1fr); gap: 16px; overflow-x: auto; padding: 4px 4px 18px; scroll-snap-type: x mandatory;
-         mask-image: linear-gradient(90deg, #000 92%, transparent); }
+  .row { scrollbar-width: none; display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, calc((100% - 48px) / 3.3), 440px); scroll-padding-inline: 4px; gap: 16px; overflow-x: auto; padding: 4px 4px 18px; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+         --l: 0%; --r: 8%; mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
+  .row::-webkit-scrollbar { display: none; }
+  .row.grab { cursor: grab; } .row.grabbing { cursor: grabbing; scroll-snap-type: none; } .row.grabbing .demo { pointer-events: none; }
+  .row:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
+  .shelf-nav { display: flex; align-items: center; gap: 8px; }
+  .shelf-nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid oklch(0.2 0.03 262 / 0.14); background: var(--surface); color: var(--ink); font-size: 17px; line-height: 1; cursor: pointer; display: grid; place-items: center; transition: transform 0.15s, opacity 0.2s, background 0.2s, color 0.2s; }
+  .shelf-nav button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  .shelf-nav button:active:not(:disabled) { transform: scale(0.94); }
+  .shelf-nav button:disabled { opacity: 0.3; cursor: default; }
+  .shelf-nav button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .shelf-nav a { margin-left: 8px; }
+  .shelf-count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+  .track-bar { height: 2px; background: oklch(0.2 0.03 262 / 0.08); border-radius: 2px; margin: -6px 4px 0; overflow: hidden; }
+  .track-bar i { display: block; height: 100%; width: var(--w, 30%); transform: translateX(var(--x, 0%)); background: var(--ink); border-radius: 2px; transition: transform 0.2s ease-out; }
+  @media (max-width: 640px) { .shelf-nav button, .shelf-count { display: none; } .row { grid-auto-columns: 78%; } }
   .demo { scroll-snap-align: start; text-decoration: none; display: block; }
   .demo .frame { aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 1px 2px oklch(0.2 0.03 262 / 0.06), 0 10px 26px -14px oklch(0.2 0.03 262 / 0.3); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s; }
   .demo:hover .frame { transform: translateY(-4px); box-shadow: 0 1px 2px oklch(0.2 0.03 262 / 0.06), 0 22px 40px -18px oklch(0.2 0.03 262 / 0.4); }
@@ -227,8 +241,39 @@ cp -r claude-ui-skills/skills/* ~/.claude/skills/</pre><button class="copy" type
   document.querySelector('.eyebrowless h2').textContent = `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][SKILLS.length]} skills, one review.`;
 
   document.getElementById('shelves').innerHTML = SHELVES.map(([dir, title, items]) =>
-    `<div class="shelf"><div class="shelf-head"><h3>${title}</h3><a href="skills/web-design/${dir}/">All ${items.length} →</a></div>
-      <div class="row">${items.map(([file, name, best]) => `<a class="demo" href="skills/web-design/${dir}/${file}.html"><div class="frame"><img src="assets/${dir}/${file}.webp" alt="${name}, recorded" loading="lazy"></div><b>${name}</b><span>Best for: ${best.toLowerCase()}</span></a>`).join('')}</div></div>`).join('');
+    `<div class="shelf"><div class="shelf-head"><h3>${title}</h3><div class="shelf-nav"><span class="shelf-count"></span><button type="button" class="prev" aria-label="Previous ${title.toLowerCase()}">←</button><button type="button" class="next" aria-label="Next ${title.toLowerCase()}">→</button><a href="skills/web-design/${dir}/">All ${items.length}</a></div></div>
+      <div class="row" tabindex="0" aria-label="${title}, ${items.length} demos: scroll sideways or use the arrow keys">${items.map(([file, name, best]) => `<a class="demo" href="skills/web-design/${dir}/${file}.html"><div class="frame"><img src="assets/${dir}/${file}.webp" alt="${name}, recorded" loading="lazy"></div><b>${name}</b><span>Best for: ${best.toLowerCase()}</span></a>`).join('')}</div><div class="track-bar" aria-hidden="true"><i></i></div></div>`).join('');
+
+  // Shelves: arrows, drag, a count and a progress bar, so every demo is reachable without a trackpad
+  // ponytail: native overflow scrolling; JS only nudges scrollLeft and reads it back
+  document.querySelectorAll('.shelf').forEach(shelf => {
+    const row = shelf.querySelector('.row'), prev = shelf.querySelector('.prev'), next = shelf.querySelector('.next');
+    const bar = shelf.querySelector('.track-bar i'), count = shelf.querySelector('.shelf-count'), cards = [...row.children];
+    const step = () => cards[0].getBoundingClientRect().width + 16;
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth, x = row.scrollLeft, fits = max <= 2;
+      prev.disabled = x <= 8; next.disabled = x >= max - 8;
+      const shown = Math.max(1, Math.floor((row.clientWidth + 16) / step()));
+      const first = Math.min(cards.length - shown, Math.round(x / step())) + 1;
+      count.textContent = fits ? '' : `${first}–${Math.min(cards.length, first + shown - 1)} of ${cards.length}`;
+      const w = row.clientWidth / row.scrollWidth * 100;
+      bar.parentElement.style.visibility = fits ? 'hidden' : '';
+      bar.style.setProperty('--w', w + '%'); bar.style.setProperty('--x', (fits ? 0 : x / max * (100 / w * 100 - 100)) + '%');
+      row.style.setProperty('--l', x > 8 ? '6%' : '0%'); row.style.setProperty('--r', x < max - 8 ? '8%' : '0%');
+    };
+    const go = dir => row.scrollBy({ left: dir * step() * Math.max(1, Math.floor((row.clientWidth + 16) / step()) - 1), behavior: still ? 'auto' : 'smooth' });
+    prev.onclick = () => go(-1); next.onclick = () => go(1);
+    row.addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+    row.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); } });
+    // vertical wheel over a shelf stays page scroll; horizontal trackpad and shift+wheel scroll the shelf natively
+    let down = null, moved = 0;
+    row.classList.add('grab');
+    row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; down = { x: e.clientX, left: row.scrollLeft }; moved = 0; });
+    addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; moved = Math.max(moved, Math.abs(dx)); if (moved > 4) { row.classList.add('grabbing'); row.scrollLeft = down.left - dx; } });
+    addEventListener('pointerup', () => { if (!down) return; down = null; if (row.classList.contains('grabbing')) { row.classList.remove('grabbing'); const i = Math.round(row.scrollLeft / step()); row.scrollTo({ left: i * step(), behavior: still ? 'auto' : 'smooth' }); } });
+    row.addEventListener('click', e => { if (moved > 4) { e.preventDefault(); moved = 0; } }, true);
+    row.addEventListener('dragstart', e => e.preventDefault());
+  });
 
   // The proofread line types itself after the strike-through lands
   const typed = document.getElementById('typed'), text = 'Send invoices in two clicks';

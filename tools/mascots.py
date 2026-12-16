@@ -1,4 +1,4 @@
-"""Draws the four repo mascots as self-contained animated SVGs.
+"""Draws the five repo mascots as self-contained animated SVGs.
 
     python tools/mascots.py            # writes assets/mascot.svg into each sibling repo
 
@@ -256,10 +256,59 @@ def ppc():
     return svg('Claude PPC skills mascot: a cursor arrow wearing a headset and a lanyard badge, with a click ripple', defs, body, css)
 
 
+# --------------------------------------------------------------------------------------------
+# Marketing: an analyst. The dark green tile from the mkt logo, a waistcoat and amber tie, the
+# logo's rising amber line on its head, and a report card in one hand whose bars grow.
+def marketing():
+    green, amber, cream = '#14211c', '#e8a33a', '#f2f5f1'
+    defs = '<clipPath id="mktBody"><rect x="92" y="160" width="176" height="220" rx="36"/></clipPath>'
+    css = '''
+  .bar { transform-box: fill-box; transform-origin: bottom; animation: grow 4s ease-in-out infinite; }
+  .bar.b2 { animation-delay: .25s; } .bar.b3 { animation-delay: .5s; }
+  @keyframes grow { 0%, 10% { transform: scaleY(.15); } 40%, 85% { transform: scaleY(1); } 100% { transform: scaleY(.15); } }
+  .trend { stroke-dasharray: 90; animation: trend 4s ease-in-out infinite; }
+  @keyframes trend { 0%, 30% { stroke-dashoffset: 90; } 60%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 90; } }
+  .card { animation: card 4s ease-in-out infinite; transform-origin: 262px 304px; }
+  @keyframes card { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-6deg); } }'''
+    body = f'''
+  {legs('#2f5546')}
+  {arm('M100,304 70,334 96,360', '#2f5546', cuff=cream)}
+  <rect x="92" y="160" width="176" height="220" rx="36" fill="{green}" stroke="{INK}" stroke-width="{W}"/>
+  <g clip-path="url(#mktBody)">
+    <rect x="92" y="160" width="20" height="220" fill="#fff" opacity=".05"/>
+    <!-- shirt, waistcoat and tie on the bottom half -->
+    <path d="M86 300 H274 V390 H86 Z" fill="{cream}"/>
+    <path d="M86 300 H150 L180 356 V390 H86 Z M274 300 H210 L180 356 V390 H274 Z" fill="#2f5546"/>
+    <path d="M150 300 L180 356 L210 300" fill="none" stroke="#1f3a30" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M180 304 l-8 10 8 34 8 -34 z" fill="{amber}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="180" cy="366" r="4" fill="{amber}"/><circle cx="180" cy="380" r="4" fill="{amber}"/>
+    <rect x="112" y="326" width="24" height="5" rx="2" fill="{cream}"/>
+  </g>
+  <rect x="92" y="160" width="176" height="220" rx="36" fill="none" stroke="{INK}" stroke-width="{W}"/>
+  {eye(148, 222)}{eye(212, 222)}
+  <path d="M158 262 q22 18 44 0" fill="#fff" stroke="{cream}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- the logo's rising line, sprouting from the head -->
+  <path d="M134 146 L158 128 L182 138 L216 110" fill="none" stroke="{INK}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M134 146 L158 128 L182 138 L216 110" fill="none" stroke="{amber}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M198 108 H218 V128" fill="none" stroke="{INK}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M198 108 H218 V128" fill="none" stroke="{amber}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- right arm holding a report card with growing bars -->
+  <g class="card">
+    {arm('M262,304 292,296 290,262', '#2f5546', cuff=cream)}
+    <rect x="266" y="190" width="78" height="66" rx="9" fill="#fff" stroke="{INK}" stroke-width="{W - 1}"/>
+    <path d="M276 244 H334" stroke="#d6dccf" stroke-width="3"/>
+    <rect class="bar" x="280" y="226" width="12" height="18" rx="2" fill="#9fb8a9"/>
+    <rect class="bar b2" x="298" y="214" width="12" height="30" rx="2" fill="#5f8c78"/>
+    <rect class="bar b3" x="316" y="200" width="12" height="44" rx="2" fill="{amber}"/>
+    <path class="trend" d="M278 220 L298 206 L314 210 L336 194" fill="none" stroke="{green}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>'''
+    return svg('Claude marketing skills mascot: an analyst in a waistcoat and amber tie, holding a report card with rising bars', defs, body, css)
+
+
 if __name__ == '__main__':
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     root = os.path.dirname(here)
-    for repo, make in [('claude-security-skills', security), ('claude-qa-skills', qa), ('claude-ui-skills', ui), ('claude-ppc-skills', ppc)]:
+    for repo, make in [('claude-security-skills', security), ('claude-qa-skills', qa), ('claude-ui-skills', ui), ('claude-ppc-skills', ppc), ('claude-marketing-skills', marketing)]:
         out = os.path.join(root, repo, 'assets', 'mascot.svg')
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, 'w', encoding='utf-8').write(make())

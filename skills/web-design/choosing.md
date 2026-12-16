@@ -16,6 +16,13 @@ Do these in order and write each step's answer in the plan, briefly. They take a
 ### 1b. Name the defaults
 Write what an AI would make for this brief, one line per axis: page shape, hero, ground, type pair, accent use, signature effect, section list, opening line. These are **banned** unless a fact from 1a demands one, and then you name the fact. The tells in ui-polish §1 are banned whatever the brief says.
 
+### 1b+. Decide how it should feel, before any prompt
+Write three words for how the site should feel (warm, slightly rustic, honest). Then turn each into the visual elements that create it: typography, colour, texture, motion, imagery and components. Without that opinion, the model drifts towards the average.
+- **Mood board:** gather 5 to 10 reference images that carry the feeling (not just websites: packaging, rooms, film stills). Aesthetics don't translate literally into words, but they do translate from pictures.
+- **A repeatable look becomes an asset recipe.** If the site needs a consistent illustration or texture style (watercolour drinks, line drawings), define it once as a prompt or a code recipe (image generation, or p5.brush for painted marks in code) and reuse it for every asset.
+- **Sketch the layout** on paper or in a quick wireframe and give it to the model with the assets, rather than asking it to invent the structure.
+- **Expect rounds:** plan several passes on the fonts and on the signature animation. The first output is a draft.
+
 ### 1c. Collect the world
 List 6 to 10 concrete things from the subject's real world that a visitor would recognise: materials, objects, signage, tools, documents, places, light, how customers talk. Take them from the brief, the existing site and the client's photos, or ask. Moods like "luxury" or "modern" don't count.
 
@@ -118,6 +125,7 @@ Use these in brief step 1d when the library runs out, matched to the slot you're
 | Whole-page structure | MotionSites, Watermelon UI (ui.watermelon.sh) | Page shapes and section order; ignore Watermelon's generic styling |
 | Animated text and backgrounds | React Bits (reactbits.dev), Kawaii text animation, Originkit | Text effects, 3D card galleries, animated backgrounds; rebuild in CSS or canvas |
 | Components (cards, menus, pickers) | 21st.dev, KokonutUI (kokonutui.com) | Ready components with prompts; 21st.dev also has an MCP if the user installs it |
+| Painted or hand-made assets | p5.brush (JavaScript library for brush strokes in code), an image model with a fixed style prompt | A consistent illustration or texture style across every asset |
 | Display type with character | Use & Modify (usemodify.com) | Open-source display faces; check the licence and self-host |
 | Footers | Details (about 400 footers curated by @kopp; link in their Instagram bio), Footer.design (footer.design) | Real footers by type and style, for the closing signature moment |
 | Design-system rules to borrow | Hallmark (usehallmark.com, github.com/Nutlope/hallmark), Unslop (github.com/heydamir/unslop) | Named themes, gates and tells; this set already folds in their core rules, so go back to them for a theme or a check |

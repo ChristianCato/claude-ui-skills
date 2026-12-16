@@ -29,6 +29,7 @@ Always respect `prefers-reduced-motion`: wrap non-essential animation in `@media
 - **Borders around everything** make the page feel boxed in. Remove unnecessary hairlines; use spacing and surface colour to group instead.
 - **Pulsing green "live" dots:** remove them unless something is genuinely live.
 - **Generic glow** (blurred coloured blob behind a card or hero): remove it. Don't swap one trend for another (glass, grain, neon, bento).
+- **Light with no source:** if something glows, the light must come from somewhere on the page (a lamp, a screen, the product's headlights, one neon tube) and fall on what's near it, such as a reflection on the floor or a lit edge. A glow that comes from nothing is the tell; one motivated light is a look.
 - **Gradients only as a small tone shift inside one neutral** (e.g. `#2b2b2b` to `#1f1f1f` on an active row), never hue to hue. Purple-to-blue, purple-to-pink and cyan-on-dark (gradient text included) are stock tells, as are a framework's default swatches used as-is (Tailwind indigo-500, violet-600, slate-900). Texture comes from the page's chosen material (web-design §2), not a grain overlay patched on.
 - **Nothing stands out:** fix the visual hierarchy. One clear focal point per view, and enlarge the primary CTA.
 - **Cramped:** open up leading and spacing so components breathe.
@@ -126,6 +127,8 @@ Also check the basics generated code forgets: modal/sheet open and close, tab in
   - Shadows barely show, so express elevation with lighter surfaces.
   - Tone down brand colours (lower chroma/lightness) so they don't vibrate.
 - **Product shots on white backgrounds:** `mix-blend-mode: multiply` makes the white disappear on light-tinted surfaces.
+- **Same grey, different look:** a grey looks lighter on a dark ground and darker on a light one. Judge colours in place, not in isolation, and re-check contrast on every background a token appears on.
+- **Dark mode surfaces lift, they don't darken:** each raised layer (sheet, menu, card) is one step lighter than the one below. A sheet the same colour as the page disappears.
 - **Three text roles only:** primary, secondary, muted, all from one tinted neutral ramp. Muted is for meta and captions and stays near 4.5:1.
 - **Selected state** is a surface step plus a top hairline (`inset 0 1px 0 rgba(255,255,255,.12)`), not a gradient with a glow.
 - **Dark themes:** the primary button can be off-white with dark text, leaving the accent for one small place (selection, a key figure).
@@ -140,6 +143,8 @@ Also check the basics generated code forgets: modal/sheet open and close, tab in
 - **When stacking text, space by the smaller text's height** (roughly the smaller line-height as the gap).
 - **Sentence case for labels and buttons**, not Title Case.
 - **Match icon stroke to font weight.** A thin icon beside bold text looks sloppy.
+- **Three text sizes per screen, body at least 16px.** The five styles are for the whole site; any one screen uses three of them.
+- **Kern big type:** at display sizes, tighten awkward pairs (AV, To, Ly) by hand or with `font-kerning: normal` and a small negative tracking. Loose pairs look broken at 80px.
 - **Fonts with character, five text styles max.** Pick a typeface with a point of view over the default sans, then define about five styles (display, heading, body, small, label) and use only those. Ten near-identical sizes is a tell.
 - **Two weights: 400 and 500**, 600 at most for rare emphasis. No 700–900 headings; hierarchy comes from size and colour.
 - **Tracking:** 0 under 16px; negative only from 40px (-0.02em) and 56px (-0.03em). Never tighten small text.
@@ -151,6 +156,10 @@ Also check the basics generated code forgets: modal/sheet open and close, tab in
 - **Lay out on a 12-column grid** (`grid-template-columns: repeat(12, 1fr)`) and snap blocks to column spans, using the same few gaps everywhere (pick 3–4 spacing values and stop). Elements that line up across sections read as designed; centred stacks of cards read as generated.
 - **Nested radii:** inner radius = outer radius − padding.
 - **Optical centring:** triangles and play icons look off-centre when mathematically centred. Nudge them toward the point (`translateX(~8–15%)`).
+- **Optical size:** circles and pointed shapes look smaller than squares of the same size, so let them overshoot by about 3–5%. Icons with heavy fills look bigger than outline ones, so match the stroke and visual weight across a set.
+- **Proximity:** a value sits closer to its own label than to the next item (price under its drink, not floating halfway to the next one).
+- **Inset dividers:** in lists with avatars or icons, start the divider line where the text starts, not at the edge.
+- **Hang punctuation:** opening quote marks and bullets sit outside the text edge (`hanging-punctuation: first` where supported, or a negative indent) so the text block stays aligned.
 - **Headings have more space above than below**, so they belong to the content they introduce.
 - **Buttons:** more padding on the sides than top/bottom (roughly 2:1), and text size about half the button height.
 - **Shadows:** layer several small, soft shadows instead of one big one.
@@ -193,6 +202,9 @@ Also check the basics generated code forgets: modal/sheet open and close, tab in
 - **Logo = product name in the main family + one flat, single-colour mark.** Gradient tiles, sparkles, glossy orbs get redrawn flat.
 
 ## 10. Data display
+
+- **Bars start at zero.** A bar chart whose axis starts at 95 turns 100 against 110 into 'tripled'. Lines may zoom in, but say so and label the axis.
+- **Crop images on the point of interest** (`object-position` on the eyes, the product or the action), never the centre by default. On text over photos, darken only the part under the text.
 
 - **Show parts of a whole visually.** Shares and splits read faster as bars or a single stacked bar than as a list of numbers.
 - **Show headline figures as large tiles**, and make one of them the clear focal point.

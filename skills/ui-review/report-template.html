@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 
-<!-- Claude: replace this JSON with the review's data. Keep the shape; the page works everything else out. -->
+<!-- Claude: replace this JSON with the review's data. Keep the shape; the page works everything else out.
+     Add ?public to the URL (or set "public": true) for the shareable view: file paths and the details of open items are hidden. -->
 <script id="report-data" type="application/json">
 {
   "project": "Northline Apprenticeships",
@@ -41,6 +42,54 @@
     { "category": "accessibility", "text": "Add captions to the hero video", "points": 3 },
     { "category": "copy", "text": "Rewrite the FAQ answers that open with \"Great question\"", "points": 2 }
   ],
+  "details": {
+    "design": {
+      "summary": "The hero product sat on top of the headline and the page used a flat gradient with no clear order. Both are fixed. The stock photo and the three identical cards are still there and still read as AI-made.",
+      "looked_at": ["The hero at 1440, 1024 and 390 px", "Type scale and hierarchy down the page", "Backgrounds, colour and texture", "Repeated section patterns that read as generated"],
+      "screenshot": "../../assets/report-examples/ui-design-before.png",
+      "caption": "Before: the product image covered the end of the headline at 1440 px.",
+      "deductions": [
+        { "severity": "major", "points": 8, "status": "open", "text": "Stock hero photo of people pointing at a laptop", "where": "Hero.tsx:30" },
+        { "severity": "minor", "points": 3, "status": "open", "text": "Three identical feature cards with an icon, a title and two lines each", "where": "Features.tsx:12" },
+        { "severity": "polish", "points": 1, "status": "open", "text": "A small capitalised eyebrow above every section" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "The hero product overlapped the headline", "where": "Hero.tsx:24" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "Flat purple-to-blue gradient background", "where": "globals.css:12" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "Every heading was the same size, so nothing led the eye", "where": "globals.css:40" },
+        { "severity": "minor", "points": 3, "status": "fixed", "text": "Five accent colours; now one" },
+        { "severity": "minor", "points": 3, "status": "fixed", "text": "Section spacing was the same everywhere, so sections ran together" }
+      ]
+    },
+    "copy": {
+      "summary": "The headline said nothing about the job and the main button said Submit. Both now say what happens. A few FAQ answers still sound generated.",
+      "looked_at": ["Every headline, button, form label and error message", "The FAQ and footer", "Phrases that read as AI-written"],
+      "deductions": [
+        { "severity": "minor", "points": 3, "status": "open", "text": "FAQ answers open with \"Great question\"", "where": "Faq.tsx:22" },
+        { "severity": "minor", "points": 3, "status": "open", "text": "Four links all say \"Learn more\"" },
+        { "severity": "polish", "points": 1, "status": "open", "text": "Two spaces after full stops in the footer" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "The headline didn't say what, where or when", "where": "Hero.tsx:12", "snippet": "- <h1>Unlock your future</h1>\n+ <h1>Paid apprenticeships in Leeds, starting September</h1>" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "The main button said Submit", "where": "ApplyForm.tsx:58", "snippet": "- <button>Submit</button>\n+ <button>Start my application</button>" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "The form error said \"Something went wrong\" with no way forward", "where": "ApplyForm.tsx:71" },
+        { "severity": "minor", "points": 3, "status": "fixed", "text": "Buttons in Title Case" },
+        { "severity": "minor", "points": 3, "status": "fixed", "text": "\"Leverage your potential\" and other filler" },
+        { "severity": "polish", "points": 1, "status": "fixed", "text": "Inconsistent date formats" },
+        { "severity": "polish", "points": 1, "status": "fixed", "text": "Straight quotes in headings" }
+      ]
+    },
+    "accessibility": {
+      "summary": "Placeholder text was too faint to read, the menu couldn't be opened with a keyboard and the form fields had no labels. All fixed; the hero video still has no captions.",
+      "looked_at": ["Lighthouse accessibility on mobile", "Contrast of every text colour on its background", "The whole page with only a keyboard", "Form labels and errors with a screen reader (NVDA)"],
+      "screenshot": "../../assets/report-examples/ui-contrast-before.png",
+      "caption": "Before and after: placeholder text at 2.8:1 and at 4.7:1.",
+      "deductions": [
+        { "severity": "minor", "points": 3, "status": "open", "text": "The hero video has no captions", "where": "Hero.tsx:40" },
+        { "severity": "polish", "points": 1, "status": "open", "text": "The skip link appears behind the sticky header" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "Placeholder text contrast was 2.8:1; it needs 4.5:1", "where": "forms.css:22", "snippet": "- ::placeholder { color: #a3a8b4; }   /* 2.8:1 */\n+ ::placeholder { color: #6b7180; }   /* 4.7:1 */" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "The menu button was a div, so a keyboard couldn't reach it", "where": "Nav.tsx:18" },
+        { "severity": "major", "points": 8, "status": "fixed", "text": "Form fields used placeholders instead of labels", "where": "ApplyForm.tsx:20" },
+        { "severity": "polish", "points": 1, "status": "fixed", "text": "Focus ring removed on links" }
+      ]
+    }
+  },
   "history": [ { "date": "2026-10-06", "overall": 49 }, { "date": "2026-11-02", "overall": 57 } ]
 }
 </script>
@@ -125,12 +174,49 @@
 
   footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   footer a { color: inherit; }
+  .public code { display: none; }
 
   .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .reveal.in { opacity: 1; transform: none; }
   @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .trend { min-width: 0; } .cats { grid-template-columns: repeat(2, 1fr); } .row { grid-template-columns: 1fr; } .fixed { columns: 1; } }
   @media (max-width: 560px) { .cats { grid-template-columns: 1fr; } .ring { width: 180px; height: 180px; } .ring .score b { font-size: 60px; } }
   @media (prefers-reduced-motion: reduce) { *, .reveal { transition: none !important; opacity: 1 !important; transform: none !important; } }
+
+  /* Drill-down: an area card opens what was looked at, each deduction and a real example */
+  .cat[data-k] { cursor: pointer; }
+  .cat[data-k]:hover { box-shadow: 0 0 0 2px var(--ink), 0 6px 20px -10px oklch(0.2 0.03 175 / 0.15); }
+  .cat[data-k]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .cat .why { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .cat[data-k]:hover .why { color: var(--ink); }
+  dialog.drill { margin: auto; border: 0; padding: 0; border-radius: 22px; width: min(760px, 100% - 24px); max-height: min(90vh, 960px); background: var(--surface); color: var(--ink); box-shadow: 0 40px 90px -30px oklch(0.2 0.03 175 / 0.55); }
+  dialog.drill::backdrop { background: oklch(0.2 0.03 175 / 0.5); }
+  .drill .in-d { display: grid; }
+  .drill header { background: var(--ink); color: oklch(0.96 0.01 160); padding: 22px 26px; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; position: sticky; top: 0; z-index: 1; }
+  .drill header .big { font: 600 52px/1 "Hanken Grotesk", sans-serif; letter-spacing: -0.05em; color: var(--band); }
+  .drill header h2 { font-size: 20px; font-weight: 600; }
+  .drill header p { font-size: 13px; color: oklch(0.8 0.02 160); }
+  .drill .x { background: oklch(1 0 0 / 0.1); color: inherit; border: 0; border-radius: 999px; padding: 8px 14px; font: 600 13px "Hanken Grotesk", sans-serif; cursor: pointer; }
+  .drill .x:hover { background: oklch(1 0 0 / 0.2); }
+  .drill .body { padding: 22px 26px 30px; display: grid; gap: 24px; }
+  .drill h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .drill .lead { font-size: 16px; }
+  .drill .looked { padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+  .drill .deds { padding: 0; }
+  .drill .ded { list-style: none; display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--faint); font-size: 14px; }
+  .drill .ded .p { font: 600 22px/1 "Hanken Grotesk", sans-serif; letter-spacing: -0.03em; color: var(--b-not); font-variant-numeric: tabular-nums; }
+  .drill .ded.done .p { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+  .drill .ded p { margin-top: 3px; }
+  .drill .sev { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 8px; }
+  .drill .sev.blocker { color: var(--b-not); } .drill .sev.major { color: oklch(0.55 0.15 48); } .drill .sev.minor, .drill .sev.polish { color: var(--muted); }
+  .drill .st { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: oklch(0.58 0.19 28 / 0.12); color: var(--b-not); }
+  .drill .done .st { background: oklch(0.62 0.14 155 / 0.12); color: oklch(0.45 0.12 155); }
+  .drill .ded code { display: inline-block; margin-top: 6px; font: 12px ui-monospace, Consolas, monospace; color: var(--muted); }
+  .drill pre { margin-top: 8px; background: var(--ink); color: oklch(0.92 0.01 160); border-radius: 10px; padding: 12px 14px; font: 12.5px/1.6 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: pre; }
+  .drill .sum { font-size: 14px; background: var(--faint); border-radius: 12px; padding: 12px 16px; font-variant-numeric: tabular-nums; }
+  .drill figure img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--faint); }
+  .drill figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 560px) { .drill header { grid-template-columns: auto 1fr; } .drill .x { grid-column: span 2; justify-self: start; } .drill .body, .drill header { padding-left: 18px; padding-right: 18px; } }
+  @media print { dialog.drill { display: none; } }
 </style>
 </head>
 <body>
@@ -190,6 +276,8 @@
 <script>
   // ponytail: plain DOM and SVG, no framework. Everything derived from the JSON above, so scores can't disagree.
   const D = JSON.parse(document.getElementById('report-data').textContent);
+  const PUBLIC = D.public || new URLSearchParams(location.search).has('public');
+  if (PUBLIC) document.body.classList.add('public');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const CATS = [
     ['design', D.kind === 'ui-dashboards' ? 'Design' : 'Design', D.kind || 'web-design', 20],
@@ -272,6 +360,51 @@
     document.querySelectorAll('.cat .fill').forEach((el, i) => setTimeout(() => el.style.width = el.dataset.w + '%', still ? 0 : 700 + i * 70));
     document.querySelectorAll('.was').forEach(el => el.style.opacity = 0.55);
   }));
+
+  // Drill-down: each area card with an entry in D.details opens a plain-English breakdown:
+  // what was looked at, every deduction with its severity and points, and a snippet or screenshot.
+  // Public view: no file paths at all, and open deductions keep only severity and points.
+  const DET = D.details || {}, SEV = { blocker: 0, major: 1, minor: 2, polish: 3 };
+  const drill = document.body.appendChild(document.createElement('dialog'));
+  drill.className = 'drill'; drill.setAttribute('aria-labelledby', 'drill-h');
+  document.querySelectorAll('#cats .cat').forEach((el, i) => {
+    const k = CATS[i][0];
+    if (!DET[k] || D.after[k] == null) return;
+    el.dataset.k = k; el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-label', `${label(k)}: ${D.after[k]} out of 100. Show why`);
+    el.querySelector('.value').insertAdjacentHTML('beforeend', '<span class="why" aria-hidden="true">Why this score ›</span>');
+  });
+  const openDrill = k => {
+    const d = DET[k], a = D.after[k], b = D.before?.[k], fixed = x => x.status === 'fixed';
+    const ded = [...(d.deductions || [])].sort((x, y) => fixed(x) - fixed(y) || (SEV[x.severity] ?? 9) - (SEV[y.severity] ?? 9));
+    const open = ded.filter(x => !fixed(x)), sum = xs => xs.reduce((t, x) => t + (+x.points || 0), 0);
+    const lost = sum(open), back = sum(ded.filter(fixed)), rest = 100 - lost - a;
+    const looked = [].concat(d.looked_at || []);
+    const arith = d.basis ? esc(d.basis)
+      : `Starts at 100. ${open.length ? `Open items take off ${lost}` : 'Nothing is still open'}${rest > 0 ? `, and ${rest} more come${rest === 1 ? 's' : ''} from small items not listed here` : ''}. Score now: <b>${a}</b>.`
+        + (b != null && back ? ` It was ${b} before this review; the fixes below won back ${back}.` : '');
+    const item = x => { const hide = PUBLIC && !fixed(x);
+      return `<li class="ded${fixed(x) ? ' done' : ''}"><span class="p">${+x.points ? '−' + x.points : ''}</span><div>
+        <span class="sev ${esc(x.severity)}">${esc(x.severity)}</span><span class="st">${fixed(x) ? 'Fixed' : 'Open'}</span>
+        <p>${hide ? 'Details are kept private until it is fixed.' : esc(x.text)}</p>
+        ${x.where && !PUBLIC ? `<code>${esc(x.where)}</code>` : ''}${x.snippet && !hide ? `<pre>${esc(x.snippet)}</pre>` : ''}</div></li>`; };
+    const shot = d.screenshot && (!PUBLIC || !open.length);
+    drill.innerHTML = `<div class="in-d" style="--band:${band(a)[1]}">
+      <header><span class="big num">${a}</span><div><h2 id="drill-h">${label(k)}</h2><p>${b != null ? `Was ${b} · ` : ''}${esc(catsEl.querySelector(`[data-k="${k}"] .skill`).textContent)}</p></div><button class="x" type="button">Close</button></header>
+      <div class="body">
+        ${d.summary ? `<p class="lead">${esc(d.summary)}</p>` : ''}
+        ${looked.length ? `<div><h3>What was looked at</h3><ul class="looked">${looked.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+        <div><h3>Why it scored ${a}</h3><p class="sum">${arith}</p>${ded.length ? `<ul class="deds">${ded.map(item).join('')}</ul>` : ''}</div>
+        ${shot ? `<figure><h3>What it looked like</h3><img src="${esc(d.screenshot)}" alt="${esc(d.caption || 'Screenshot for ' + label(k))}" loading="lazy">${d.caption ? `<figcaption>${esc(d.caption)}</figcaption>` : ''}</figure>` : ''}
+      </div></div>`;
+    drill.showModal();
+    drill.querySelector('.x').focus();
+  };
+  const catsEl = document.getElementById('cats');
+  catsEl.addEventListener('click', e => { const c = e.target.closest('.cat[data-k]'); if (c) openDrill(c.dataset.k); });
+  catsEl.addEventListener('keydown', e => { const c = e.target.closest('.cat[data-k]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrill(c.dataset.k); } });
+  drill.addEventListener('click', e => { if (e.target === drill || e.target.closest('.x')) drill.close(); });
+  if (location.hash.startsWith('#area-') && DET[location.hash.slice(6)]) openDrill(location.hash.slice(6));
 </script>
 </body>
 </html>

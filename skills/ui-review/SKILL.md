@@ -99,6 +99,31 @@ Copy [`report-template.html`](report-template.html) from this skill's folder int
 
 The template works out the overall score, verdict and changes from this data, so the numbers can't disagree with each other. Category keys are `design`, `polish`, `copy`, `responsive`, `accessibility` and `speed`; `kind` is `web-design` or `ui-dashboards`. `aiLook` is the step 4 verdict: `designed` true or false, and `tells` lists what's left (empty if nothing). Leave `before` out if there was no before pass. Open the file in a browser to check it before you hand it over, and tell the user where it is.
 
+### Area drill-downs
+
+Clicking an area card opens a plain-English breakdown of that score. It is built from `details`, one entry per area you scored, keyed by area. Fill it for every scored area, not just the ones with problems:
+
+```json
+"details": {
+  "copy": {
+    "summary": "One or two plain sentences: what was wrong and what is true now.",
+    "looked_at": ["Every headline, button, form label and error message", "Phrases that read as AI-written"],
+    "deductions": [
+      { "severity": "major", "points": 8, "status": "fixed", "text": "The main button said Submit", "where": "ApplyForm.tsx:58", "snippet": "- <button>Submit</button>\n+ <button>Start my application</button>" }
+    ],
+    "screenshot": "shots/copy.png",
+    "caption": "What the screenshot shows"
+  }
+}
+```
+
+- Write for someone who doesn't code. `looked_at` lists what you actually opened, ran or clicked, not what the skill could have checked.
+- Each finding you scored is one deduction, with the same `severity` and `points` as section 1 and `status` `fixed` or `open`. The open points should add up to 100 minus the after score, and the fixed points to the gap from before; the card shows the sum and labels any shortfall as small items not listed, so a gap is visible.
+- `snippet` is the real code at `where`, copied and trimmed to about eight lines, never paraphrased or invented. A `-`/`+` pair of lines works well for a before and after.
+- `screenshot` is optional: a path relative to `report.html` for something visible, saved in `.ui-review/shots/`. Take it with the browser you tested in.
+- The `?public` view hides every file path and, for open deductions, the text and snippet too, leaving only severity and points. `summary` and `looked_at` stay visible, so don't describe an open problem there in a way that helps someone use it.
+- Speed, and accessibility when Lighthouse sets it, don't come from deductions. Add `"basis": "Lighthouse mobile performance: 93, was 54"` to say where the number comes from, and list what moved it as deductions with `points` 0.
+
 ## 5. History
 
 Keep `.ui-review/history.json` in the project: an array of `{ "date", "page", "overall", "scores" }`, one entry per review, newest last. Read it before writing the report card and pass the earlier entries for the same page in as `history`, so the card shows the trend. Add `.ui-review/lighthouse-*.json` to `.gitignore`; keep `history.json` and `report.html` if the team wants them in the repo.

@@ -38,6 +38,8 @@ Name each in three plain words. For each, give:
 
 The two must differ on at least four of these; a colour swap doesn't make a second direction. Say which defaults from 1b each one beats. Use the library ids so the history can compare them.
 
+**When the library runs out:** if no pattern in a slot fits a direction (it fails a Needs gate, or nothing scores above "fair"), or the history blocks every option that fits, look outside the library before settling. Use section 4 to pick the site for that slot, open it with the browser or web fetch tool, and pick one reference. Then rebuild it in this project's stack, under these rules and with this client's content. Write the source in the plan and give it the id `ext:<site>/<name>` in the history. Never paste a component in wholesale: a React or Tailwind snippet carries its author's defaults and a dependency.
+
 ### 1e. Check the history
 Run `python scripts/history.py check` with both directions' ids (see the script's help). A direction that shares more than two axes with any of the last five builds gets redone on those axes. Then do the mirror test: would a different client in the same category get this exact combination? If so, change the axis that gives it away.
 
@@ -108,17 +110,16 @@ Pick effects for what they do, not because they're on a list. One signature effe
 
 ## 4. Where to look for material
 
-Open these only when you need inspiration or a component the pattern library doesn't have. Screenshot a reference you like and build towards it; never copy a site wholesale.
+Use these in brief step 1d when the library runs out, matched to the slot you're filling. Screenshot or note one reference, then rebuild it under these rules. Never copy a site wholesale, and never add a library for a single effect.
 
-- **Supahero** (supahero.io): hero section gallery.
-- **MotionSites** (motionsites.ai): interactive site inspiration by section type.
-- **21st.dev**: 12,000+ React/Tailwind components, each with a copyable prompt; also has an MCP.
-- **Originkit**: animated backgrounds and components.
-- **Use & Modify** (usemodify.com): open-source display typefaces with character.
-- **Kawaii text animation** (kawaii design): text animation snippets (typewriter, scale-in) with code.
-- **React Bits** (reactbits.dev): animated React components, including text effects, 3D card galleries and backgrounds.
-- **KokonutUI** (kokonutui.com): ready-made React/Tailwind cards and small interactive pieces.
-- **Watermelon UI** (ui.watermelon.sh): free full-page layouts and hero templates. Use them for structure ideas only, because their styling is the generic look this skill avoids.
-- **Apache ECharts** (echarts.apache.org): a chart library for when a dashboard needs more than hand-built SVG, such as globes, racing bars, large datasets or zoom and brush. Only for ui-dashboards and data-led pages.
-- **Anime.js** (animejs.com): an animation timeline library for sequences too complex for CSS and the Web Animations API. Reach for it only after those, because it adds weight (ui-speed).
-- Your own pattern library in this skill folder comes first: it's tested, has no dependencies and follows these rules.
+| Slot or need | Look at | What it's good for |
+| --- | --- | --- |
+| Hero | Supahero (supahero.io), MotionSites (motionsites.ai) | Real hero sections to reverse-engineer for structure and crop |
+| Whole-page structure | MotionSites, Watermelon UI (ui.watermelon.sh) | Page shapes and section order; ignore Watermelon's generic styling |
+| Animated text and backgrounds | React Bits (reactbits.dev), Kawaii text animation, Originkit | Text effects, 3D card galleries, animated backgrounds; rebuild in CSS or canvas |
+| Components (cards, menus, pickers) | 21st.dev, KokonutUI (kokonutui.com) | Ready components with prompts; 21st.dev also has an MCP if the user installs it |
+| Display type with character | Use & Modify (usemodify.com) | Open-source display faces; check the licence and self-host |
+| Charts beyond hand-built SVG | Apache ECharts (echarts.apache.org) | Globes, racing bars, big datasets, zoom and brush; ui-dashboards and data pages only |
+| Complex motion timelines | Anime.js (animejs.com) | Sequences that CSS and the Web Animations API can't manage; it adds weight (ui-speed) |
+
+The pattern library in this folder comes first: it's tested, has no dependencies and already follows these rules. A reference from these sites has to earn its place over it.

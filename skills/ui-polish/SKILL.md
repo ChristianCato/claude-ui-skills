@@ -166,6 +166,7 @@ Also check the basics generated code forgets: modal/sheet open and close, tab in
 - **Carousels/horizontal scrollers:** fade the edges with `mask-image: linear-gradient(...)`.
 - **Mobile height:** use `dvh` (or `svh`) instead of `100vh` to avoid Safari's toolbar issues.
 - **Tables:** right-align numbers and use `font-variant-numeric: tabular-nums` so digits line up.
+- **Back to top on long pages:** anything over about three screens, or with pinned or scroll-driven sections, gets one. A real `<a href="#top">` or `<button>` named "Back to top", at least 44px, fixed in a bottom corner clear of chat widgets, cookie bars and the footer's links. It fades in (opacity and transform only) once the first screen has scrolled away, scrolls smoothly but jumps under `prefers-reduced-motion`, and moves focus to the top of the page or the skip-link target.
 - **Multiples of 4** for every margin, padding, gap and fixed height (2 inside small controls). Hunt one-offs like `mt-[13px]` and snap them.
 - **Density:** compact panels ~16 padding, cards 20–24, page edges 24–32. Rows 32 compact, 36 default, 40–44 touch; one height per list.
 - **Radius scale by size:** tag 4–6, input/button 8–10, card 12–16, panel 14–20. Not everything is a pill.
@@ -216,6 +217,7 @@ Also check the basics generated code forgets: modal/sheet open and close, tab in
 
 - **Review everything the product outputs**, not just the screens: PDFs, emails, spreadsheets, notifications and exported text get the same wording, naming and brand check.
 - **Check anything external-facing for internal names** (codebases, hosting, internal tools, code names) before it goes out.
+- **Long pages need a way back up.** A review of a page longer than about three screens reports a missing back-to-top control (section 6).
 
 ---
 

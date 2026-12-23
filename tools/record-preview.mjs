@@ -69,6 +69,8 @@ const SCRIPTS = {
     await sleep(1500); await scrollTo(Math.min(max, 2400), 6000); await sleep(800);
   },
   async 'type-behind-subject'() { await sleep(2200); await scrollTo(380, 1800); await sleep(500); await scrollTo(0, 1500); await sleep(800); },
+  async 'particle-story'() { await sleep(1200); const max = await ev(`document.querySelector('.hero').offsetHeight - innerHeight`); await scrollTo(max * 0.45, 3200); await sleep(1300); await scrollTo(max, 2800); await sleep(1500); },
+  async 'stacked-plates'() { const top = await ev(`document.querySelector('.layers').offsetTop`), h = await ev(`document.querySelector('.layers').offsetHeight - innerHeight`); await scrollTo(top, 900); await scrollTo(top + h, 4200); await sleep(1300); },
   async 'media-switch'() {
     await sleep(900); let [x, y] = await center('.routes button', 0); await move(x - 300, y);
     for (let i = 1; i < 5; i++) { const [nx, ny] = await center('.routes button', i); await glide(x, y, nx, ny, 350); x = nx; y = ny; await sleep(1100); }

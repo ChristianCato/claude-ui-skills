@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Particle story hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  How this is made, so it can be rebuilt around another subject.
+
+  One set of dots, three scenes. Nothing fades out and gets replaced: every dot has a home in each scene and travels between them.
+    1. Swirl (scattered). Two log-spiral arms, a bright core and a few strays. Nothing is joined up.
+    2. Brain (understood). The same dots spiral in and land on the brain, then lines join each dot to its nearest neighbours.
+    3. Network (connected). The brain opens out into a hub with one circle per tool.
+
+  Scroll drives it. The hero is 450svh with a sticky 100svh stage. `shown` eases 7% of the way to the scroll position each frame,
+  and each scene fades over its own slice of `shown` (see drawField): 0.08-0.30 swirl to brain, 0.32-0.64 labels feed in, 0.60-0.77 network.
+  Dots chase their target on a spring with a slightly different stiffness each, which is why it moves like a flock and not a slide.
+
+  The brain is not a picture. FOLD starts as random noise and is sharpened against its own blur 16 times (a reaction-diffusion shortcut),
+  which settles into the winding ridges real brains have. Dots are kept only along those ridges, on four squashed spheres:
+  the main mass, the temple lobe, the striped cerebellum and the stem. The seed is fixed, so it's the same brain on every visit.
+
+  Why it looks lit: dots facing you are bright, dots round the back are nearly invisible (FACE), links are drawn in a near and a far pass,
+  one dot in twenty is the accent, and about 34 signals hop from neighbour to neighbour.
+
+  To change the subject: swap brainPoints() for anything that returns [x, y, z, normalX, normalZ] per dot, in a box about 2 wide.
+  A shop, a heart, a building or a map outline all work. Keep the first scene loose and the last one useful.
+  To change the words: LABELS (what feeds in), TOOLS (what it joins) and HUB, all just below.
+-->
+<style>
+  /* Pine (hue 165) and Chalk; Coral is pine turned 125 degrees and marks only what's live: signals, labels, the button */
+  :root { --pine: oklch(0.17 0.03 165); --chalk: oklch(0.96 0.01 165); --soft: oklch(0.96 0.01 165 / 0.74); --coral: oklch(0.77 0.15 40); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--pine); color: var(--chalk); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; overflow-x: clip; }
+  a:focus-visible { outline: 2px solid var(--coral); outline-offset: 4px; }
+
+  .hero { position: relative; height: 450svh; }
+  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-copy, .phase { position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); }
+  .hero-copy { width: min(42vw, 700px); opacity: var(--o1, 1); }
+  .phase { width: min(35vw, 540px); opacity: var(--o2, 0); pointer-events: none; }
+  .stage.moved .hero-copy { visibility: hidden; }
+  h1, h2 { font-family: "Bricolage Grotesque", sans-serif; font-weight: 600; letter-spacing: -0.04em; line-height: 0.96; text-wrap: balance; }
+  h1 { font-size: clamp(44px, 5.9vw, 100px); }
+  h2 { font-size: clamp(36px, 4.1vw, 68px); }
+  p { color: var(--soft); max-width: 34em; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; min-height: 54px; padding: 0 28px; margin-top: 28px; border-radius: 999px; background: var(--coral); color: var(--pine); font-weight: 600; text-decoration: none; }
+  .after { min-height: 80svh; padding: 14vh 5vw; display: grid; align-content: center; background: var(--chalk); color: var(--pine); }
+  .after p { color: inherit; }
+
+  @media (max-width: 960px) {
+    .hero { height: 370svh; }
+    .hero-copy, .phase { top: auto; bottom: 7vh; transform: none; width: auto; right: 5vw; }
+    p { font-size: 16px; margin-top: 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="stage">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+        <h1>Everything your vet practice knows, in one place.</h1>
+        <p>Right now it's in a drawer, three inboxes and Maureen's head. Burrow brings it together so anyone on shift can find it.</p>
+        <a class="btn" href="#after">See how it works</a>
+      </div>
+      <div class="phase" id="phase2">
+        <h2>First, it learns the practice.</h2>
+        <p>Old cases, drug doses, who's allergic to what and which owner needs a call before 9am.</p>
+      </div>
+      <div class="phase" id="phase3">
+        <h2>Then it joins the systems you've got.</h2>
+        <p>So the lab result, the booking and the invoice turn up next to the right dog.</p>
+      </div>
+    </div>
+  </section>
+  <section class="after" id="after"><h2>Burrow is a made-up company.</h2><p>Press and hold on the hero to scatter the dots. With reduced motion turned on, the dots jump straight to each scene.</p></section>
+</main>
+
+<script>
+(function(){
+/* ---- change these ---- */
+var LIT='255,150,105',DOT='236,245,240',INK='5,20,14';                     // accent, dots, ground, as r,g,b
+var HUB='Burrow',TOOLS=['Bookings','Lab results','X-rays','Reminders','Invoices','Stock','Insurers','Rotas'];
+/* label, then where it sits, in brain widths from the centre */
+var FEED=[['Patient notes',-.72,-1.02],['Drug doses',.2,-1.12],['Allergies',.96,-.78],['Owners',.98,.98],['Old cases',.1,1.22],['House rules',-.8,1.02]];
+
+var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $=function(s){return document.querySelector(s)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var ease=function(t){return t*t*(3-2*t)};
+function prog(el){var r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight),0,1)}
+
+/* ponytail: 2D canvas, no library. ~6.6k dots and ~4k links is fine on a laptop, halved on phones; move to WebGL if it ever needs more. */
+var cv=$('#field'),cx=cv.getContext('2d'),W,H,DPR=Math.min(devicePixelRatio||1,2),small=innerWidth<760;
+var N=small?3200:6600,P=[];
+var mouse={x:-9999,y:-9999},holding=false,blast=0;
+addEventListener('pointermove',function(e){mouse.x=e.clientX;mouse.y=e.clientY},{passive:true});
+
+/* The brain, side on, facing left. The folds are grown, not drawn: start with noise, keep sharpening it against its own
+   surroundings, and it settles into the winding ridges you get on real brains (and brain coral). Dots then sit along the ridge edges. */
+var GW=210,GH=140,GS=.0112,GX=-1.17,GY=-.86;
+function blur(a,r){
+  var t=new Float32Array(GW*GH),o=new Float32Array(GW*GH),x,y,k,m;
+  for(y=0;y<GH;y++)for(x=0;x<GW;x++){m=0;for(k=-r;k<=r;k++)m+=a[y*GW+(x+k+GW)%GW];t[y*GW+x]=m/(2*r+1)}
+  for(y=0;y<GH;y++)for(x=0;x<GW;x++){m=0;for(k=-r;k<=r;k++)m+=t[((y+k+GH)%GH)*GW+x];o[y*GW+x]=m/(2*r+1)}
+  return o;
+}
+var FOLD=(function(){
+  var seed=7,v=new Float32Array(GW*GH),i,n;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}  // same brain every visit
+  for(i=0;i<v.length;i++)v[i]=rnd()*2-1;
+  for(n=0;n<16;n++){var a=blur(blur(v,2),2),b=blur(blur(v,5),5);for(i=0;i<v.length;i++)v[i]=Math.tanh((a[i]-b[i])*7)}
+  return v})();
+function groove(x,y){var gx=((x-GX)/GS)|0,gy=((y-GY)/GS)|0;return gx<0||gy<0||gx>=GW||gy>=GH?-1:FOLD[gy*GW+gx]}
+function keep(x,y){var v=groove(x,y);return Math.random()<(v<-.25?.012:v<.5?1:.5)}
+/* spread evenly across what you see, rather than bunching at the edges */
+function onDisc(){var a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.999;return[Math.cos(a)*r,Math.sin(a)*r,Math.sqrt(1-r*r)*(Math.random()<.2?-1:1)]}
+function onSphere(){var u=Math.random()*Math.PI*2,c=2*Math.random()-1,s=Math.sqrt(1-c*c);return[s*Math.cos(u),c,s*Math.sin(u)]}
+function inside(x,y,z,c,r,k){var a=(x-c[0])/r[0],b=(y-c[1])/r[1],d=(z-c[2])/r[2];return a*a+b*b+d*d<k}
+var CB={c:[0,-.08,0],r:[1,.68,.62]},TL={c:[-.22,.36,.26],r:[.56,.2,.3]},CE={c:[.6,.47,0],r:[.36,.23,.44]};
+function brainPoints(n){
+  var out=[],tries=0;
+  while(out.length<n&&tries++<n*60){
+    var pick=Math.random(),q=pick<.9?onDisc():onSphere(),x,y,z,part;
+    if(q[2]<0&&Math.random()<.6)q[2]=-q[2];                     // most dots go on the side you can see
+    if(pick<.76){part=CB;x=q[0];y=q[1]*.68;z=q[2]*.62;
+      if(y>0)y*=.62;                                            // flatter underneath
+      if(x<-.55)y+=(-.55-x)*.16;                                // forehead slopes down
+      if(x>.6)y+=(x-.6)*.12;y-=.08;
+      if(Math.abs(z)<.035)continue;                             // gap between the two halves
+      if(!keep(x,y))continue;
+      if(inside(x,y,z,CE.c,CE.r,.9)||inside(x,y,z,TL.c,TL.r,.85))continue;
+      if(y>.13&&y<.19&&x<.3&&x>-.8&&z>0)continue}               // the long groove above the temple
+    else if(pick<.9){part=TL;x=TL.c[0]+q[0]*TL.r[0];y=TL.c[1]+q[1]*TL.r[1]+q[0]*-.05;z=(TL.c[2]+q[2]*TL.r[2])*(Math.random()<.22?-1:1);
+      if(!keep(x+.4,y))continue}
+    else if(pick<.955){part=CE;x=CE.c[0]+q[0]*CE.r[0];y=CE.c[1]+q[1]*CE.r[1];z=q[2]*CE.r[2];
+      if(Math.sin((y+Math.abs(x-.6)*.25)*78)<-.1)continue}      // tight stripes on the little brain at the back
+    else{var t=Math.random(),a=Math.random()*Math.PI*2,rr=.115*(1-t*.35);x=.27+t*.13+Math.cos(a)*rr;y=.42+t*.5;z=Math.sin(a)*rr;q=[Math.cos(a),0,Math.sin(a)]}
+    out.push([x,y,z,q[0],q[2]]);
+  }
+  while(out.length<n)out.push(out[(Math.random()*out.length)|0].slice());
+  return out;
+}
+/* join each dot to its nearest neighbours, plus a few longer reaches */
+function linkUp(pts){
+  var cell=.09,grid={},links=[],near=pts.map(function(){return[]});
+  pts.forEach(function(p,i){var k=Math.floor(p[0]/cell)+','+Math.floor(p[1]/cell)+','+Math.floor(p[2]/cell);(grid[k]=grid[k]||[]).push(i)});
+  pts.forEach(function(p,i){var a=Math.floor(p[0]/cell),b=Math.floor(p[1]/cell),c=Math.floor(p[2]/cell),best=[];
+    for(var u=-1;u<2;u++)for(var v=-1;v<2;v++)for(var w=-1;w<2;w++)(grid[(a+u)+','+(b+v)+','+(c+w)]||[]).forEach(function(j){if(j===i)return;var q=pts[j],d=(p[0]-q[0])*(p[0]-q[0])+(p[1]-q[1])*(p[1]-q[1])+(p[2]-q[2])*(p[2]-q[2]);if(d>.0004&&d<.0081)best.push([d,j])});
+    best.sort(function(m,n){return m[0]-n[0]});
+    best.filter(function(b2){var q=pts[b2[1]];return p[1]>.2||groove((p[0]+q[0])/2,(p[1]+q[1])/2)>-.3}).slice(0,2).forEach(function(b2){if(b2[1]>i||Math.random()<.35)links.push([i,b2[1],0]);near[i].push(b2[1]);near[b2[1]].push(i)});
+    if(i%14===0&&best.length>5){var far=best[best.length-1][1];links.push([i,far,1]);near[i].push(far);near[far].push(i)}});
+  return{links:links,near:near};
+}
+function netPoints(n){
+  var hubs=[[0,0,0]];for(var k=0;k<TOOLS.length;k++){var a=k/TOOLS.length*Math.PI*2-.3;hubs.push([Math.cos(a)*1.02,Math.sin(a)*.82,Math.sin(a*2)*.2])}
+  var out=[];for(var i=0;i<n;i++){var j=1+(i%TOOLS.length),h=hubs[j],m=Math.random(),t=Math.random(),r=m<.25?.07:.16,q=onSphere();
+    if(m<.25)out.push([h[0]+q[0]*r,h[1]+q[1]*r,h[2]+q[2]*r]);
+    else if(m<.5)out.push([q[0]*r,q[1]*r,q[2]*r]);
+    else if(m<.62){var h2=hubs[1+(j%TOOLS.length)];out.push([h[0]+(h2[0]-h[0])*t,h[1]+(h2[1]-h[1])*t,h[2]+(h2[2]-h[2])*t])}
+    else out.push([h[0]*t,h[1]*t,h[2]*t])}
+  return{pts:out,hubs:hubs};
+}
+var BR=brainPoints(N),LK=linkUp(BR),NET=netPoints(N),HUBS=NET.hubs,FACE=new Float32Array(N);
+var SIG=[];for(var si=0;si<(small?16:34);si++)SIG.push({a:(Math.random()*N)|0,b:-1,t:Math.random()});
+/* scene one: loose dots in a slow swirl, nothing joined up yet. [radius, angle, height, brightness] */
+var SW=BR.map(function(_,i){var g=Math.random()+Math.random()+Math.random()-1.5;
+  if(i%6===0){var c=Math.sqrt(Math.random())*Math.random()*.42;return[c,Math.random()*6.283,(Math.random()-.5)*(.05+c*.5),.8+Math.random()*.2]}      // bright core
+  if(i%11===0)return[.3+Math.random()*1.5,Math.random()*6.283,(Math.random()-.5)*.5,.25+Math.random()*.4];                       // strays
+  var r=.22+1.42*Math.pow(Math.random(),.85);return[r+(Math.random()+Math.random()-1)*.17,(i%2)*3.1416+Math.log(r+.12)*2.5+g*(.2+.09/r),(Math.random()-.5)*.1,.5+Math.random()*.5]});  // two arms
+function build(){
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+  if(!P.length)for(var i=0;i<N;i++)P.push({x:W*(.2+Math.random()*1.1),y:Math.random()*H*1.2-H*.1,vx:0,vy:0,s:Math.random(),hot:Math.random()<.05});
+}
+build();
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,150)});
+var clock=0,shown=0;
+function fade(v,a,b){return clamp((v-a)/(b-a),0,1)}
+function strokeLinks(c,pos,fog){
+  // two passes, near side then far side, so the browser draws thousands of lines in a couple of strokes
+  [[.45,2,.3*fog,0],[-.2,.45,.1*fog,0],[.35,2,.32*fog,1]].forEach(function(b){
+    c.strokeStyle=b[3]?'rgba('+LIT+','+b[2]+')':'rgba('+DOT+','+b[2]+')';c.lineWidth=b[3]?.8:.6;c.beginPath();
+    for(var i=0;i<LK.links.length;i++){var l=LK.links[i],f=FACE[l[0]];if(l[2]!==b[3]||f<b[0]||f>=b[1])continue;
+      var p=pos[l[0]],q=pos[l[1]],dx=p.x-q.x,dy=p.y-q.y;if(dx*dx+dy*dy>4200)continue;c.moveTo(p.x,p.y);c.lineTo(q.x,q.y)}
+    c.stroke()});
+}
+function signals(c,pos,fog){
+  c.fillStyle='rgba('+LIT+','+fog+')';c.strokeStyle='rgba('+LIT+','+(.75*fog)+')';c.lineWidth=1.6;c.beginPath();
+  SIG.forEach(function(s){
+    if(s.b<0||s.t>=1){if(s.b>=0)s.a=s.b;var n=LK.near[s.a];s.b=n.length&&Math.random()>.03?n[(Math.random()*n.length)|0]:-1;s.t=0;if(s.b<0){s.a=(Math.random()*N)|0;return}}
+    s.t+=still?0:.13;if(FACE[s.a]<.1)return;var p=pos[s.a],q=pos[s.b],x=p.x+(q.x-p.x)*s.t,y=p.y+(q.y-p.y)*s.t;
+    c.moveTo(p.x,p.y);c.lineTo(x,y);c.fillRect(x-1.6,y-1.6,3.2,3.2)});
+  c.stroke();
+}
+function drawField(){
+  var hr=$('.hero').getBoundingClientRect();if(hr.bottom<-50)return;
+  clock++;blast+=((holding?1:0)-blast)*.12;
+  var heroP=prog($('.hero'));shown+=(heroP-shown)*(still?1:.07);
+  small=W<960;
+  var m0=ease(fade(shown,.08,.3)),feed=fade(shown,.32,.4)*(1-fade(shown,.58,.64)),m2=ease(fade(shown,.6,.77));
+  var look=mouse.x>-999&&!still?(mouse.x/W-.5)*.5:0,rot=(still?.12:Math.sin(clock*.007)*.3)+look*.6,cr=Math.cos(rot),sr=Math.sin(rot);
+  var base=small?Math.min(W*.42,H*.2):Math.min(W*.228,H*.42),sc=base*(1-.16*feed),cxm=W*(small?.5:.735),cym=H*(small?.29:.5);
+  cx.clearRect(0,0,W,H);
+  var lit=(1-m2)*(1-Math.min(1,blast*1.4))*fade(shown,.24,.34),spin=(still?0:clock*.0022)+m0*2.6,pull=1-m0*.45;
+  for(var i=0;i<N;i++){
+    var p=P[i],b=BR[i],c=NET.pts[i],bx=b[0]*(1-m2)+c[0]*m2,by=b[1]*(1-m2)+c[1]*m2,bz=b[2]*(1-m2)+c[2]*m2;
+    var rx=bx*cr-bz*sr,rz=bx*sr+bz*cr,f=3/(3-rz),tx=cxm+rx*sc*f,ty=cym+by*sc*f,glow=1;
+    if(m0<1){                                                     // spiral in towards the brain as you scroll
+      var w=SW[i],an=w[1]+spin,wx=Math.cos(an)*w[0]*pull,wy=Math.sin(an)*w[0]*.56*pull+w[2],near=.5+.5*Math.sin(an),px=cxm+(wx*.95+wy*.31)*sc,py=cym+(wy*.95-wx*.31)*sc;
+      tx=px+(tx-px)*m0;ty=py+(ty-py)*m0;
+      glow=w[3]*(.6+.4*near)*(small?1-.85*fade(p.y,H*.38,H*.52):.08+.92*fade(p.x,W*.4,W*.54))}
+    FACE[i]=b[3]*sr+b[4]*cr;                                      // 1 faces you, below 0 is round the back
+    if(blast>.01){var bx2=p.x-(mouse.x>-999?mouse.x:cxm),by2=p.y-(mouse.y>-999?mouse.y:cym),bd=Math.sqrt(bx2*bx2+by2*by2)+1;p.vx+=bx2/bd*blast*(4+p.s*6);p.vy+=by2/bd*blast*(4+p.s*6)}
+    var dx=p.x-mouse.x,dy=p.y-mouse.y,d2=dx*dx+dy*dy;
+    if(d2<9000){var k=(9000-d2)/9000*1.5;p.vx+=dx/Math.sqrt(d2+1)*k;p.vy+=dy/Math.sqrt(d2+1)*k}
+    p.vx+=(tx-p.x)*(.03+p.s*.03);p.vy+=(ty-p.y)*(.03+p.s*.03);p.vx*=.78;p.vy*=.78;
+    if(still){p.x=tx;p.y=ty}else{p.x+=p.vx;p.y+=p.vy}
+    var vis=Math.max(m2*.8,clamp(FACE[i]*.95+.12,.05,1));vis=glow*(1-m0)+vis*m0;
+    cx.fillStyle=p.hot?'rgba('+LIT+','+vis+')':'rgba('+DOT+','+vis*.85+')';
+    var sz=(p.hot?2.1:1.1+vis*.6)+(1-m0)*(.3+SW[i][3]*.8);cx.fillRect(p.x-sz/2,p.y-sz/2,sz,sz);
+  }
+  if(lit>.03){strokeLinks(cx,P,lit);signals(cx,P,lit)}
+  cx.textAlign='center';
+  if(feed>.02){
+    cx.font='500 '+(small?10:13)+'px "Hanken Grotesk", sans-serif';
+    FEED.forEach(function(q,i){
+      var lx=cxm+q[1]*sc,ly=cym+q[2]*sc*.92,hw=q[0].length*(small?3.1:4)+12;lx=clamp(lx,hw+8,W-hw-8);
+      var ex=cxm+q[1]*sc*.42,ey=cym+q[2]*sc*.34,mx=(lx+ex)/2+(ey-ly)*.18,my=(ly+ey)/2;
+      cx.strokeStyle='rgba('+LIT+','+.4*feed+')';cx.lineWidth=1;cx.beginPath();cx.moveTo(lx,ly);cx.quadraticCurveTo(mx,my,ex,ey);cx.stroke();
+      cx.fillStyle='rgba('+LIT+','+feed+')';
+      for(var d=0;d<4;d++){var t=((clock*.006)+d/4+i*.13)%1,u=1-t;cx.fillRect(u*u*lx+2*u*t*mx+t*t*ex-1.7,u*u*ly+2*u*t*my+t*t*ey-1.7,3.4,3.4)}
+      cx.fillStyle='rgba('+INK+','+.95*feed+')';cx.beginPath();cx.roundRect(lx-hw,ly-14,hw*2,28,14);cx.fill();cx.strokeStyle='rgba('+LIT+','+.55*feed+')';cx.stroke();
+      cx.fillStyle='rgba('+DOT+','+feed+')';cx.fillText(q[0],lx,ly+4.5)});
+  }
+  if(m2>.05){cx.font='500 '+(small?10:13)+'px "Hanken Grotesk", sans-serif';
+    HUBS.forEach(function(q,h){var qr=q[0]*cr-q[2]*sr,qz=q[0]*sr+q[2]*cr,qf=3/(3-qz),hx=cxm+qr*sc*qf,hy=cym+q[1]*sc*qf;
+      cx.strokeStyle='rgba('+LIT+','+.6*m2+')';cx.lineWidth=1;cx.beginPath();cx.arc(hx,hy,h?sc*.1:sc*.2,0,7);cx.stroke();
+      if(h){cx.fillStyle='rgba('+LIT+','+m2+')';var t=((clock*.007)+h*.17)%1;cx.fillRect(hx+(cxm-hx)*t-2,hy+(cym-hy)*t-2,4,4)}
+      cx.fillStyle='rgba('+DOT+','+m2+')';cx.fillText(h?TOOLS[h-1]:HUB,clamp(hx,38,W-34),hy+(h?(q[1]<0?-sc*.1-9:sc*.1+18):sc*.2+18))})}
+  var stage=$('.stage');stage.style.setProperty('--o1',(1-fade(shown,.08,.16)).toFixed(3));
+  $('#phase2').style.setProperty('--o2',(fade(shown,.2,.28)*(1-fade(shown,.57,.63))).toFixed(3));
+  $('#phase3').style.setProperty('--o2',fade(shown,.72,.8).toFixed(3));
+  stage.classList.toggle('moved',shown>.13);
+}
+
+$('.stage').addEventListener('pointerdown',function(e){if(!e.target.closest('a,button'))holding=true});
+addEventListener('pointerup',function(){holding=false});
+addEventListener('pointercancel',function(){holding=false});
+(function tick(){drawField();requestAnimationFrame(tick)})();
+})();
+</script>
+</body>
+</html>

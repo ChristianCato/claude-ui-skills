@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stacked-plates section</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  How this is made, so it can be rebuilt around another subject.
+
+  Four flat cards, tilted once in CSS and lifted along their own depth axis. No 3D library, no images.
+    transform: translateY(-50%) rotateX(58deg) rotateZ(-38deg) translateZ(var(--z))
+  The order matters: tilt first, then translateZ, so "up" means up off the stack rather than towards the screen.
+  The parent has perspective: 1400px. Lower looks dramatic and warps the text; higher looks flat.
+
+  Scroll drives it. The section is 240svh with a sticky 100svh stage. Each plate gets its own slice of the scroll
+  (start = 0.05 + i * 0.17, length 0.15). As its slice plays, it drops from 260px above its resting height and fades in.
+  Resting heights are 70px apart. The matching list item brightens at the same moment, so the words and the picture stay in step.
+
+  The top plate is the point of the section, so it's the only one with the accent and a glow. Everything below it is quieter.
+
+  Text on a tilted plate is decoration: hard to read, and hidden from screen readers. The real words live in the list beside it.
+  Use three to five plates, and only for things that build on each other. If the order doesn't matter, use stacking-cards.
+-->
+<style>
+  /* Slate (hue 250) and Limestone; Ember is slate turned 160 degrees and marks only the top layer */
+  :root { --slate: oklch(0.21 0.025 250); --slate-2: oklch(0.27 0.03 250); --slate-3: oklch(0.34 0.03 250); --lime: oklch(0.95 0.012 85); --soft: oklch(0.95 0.012 85 / 0.74); --line: oklch(0.95 0.012 85 / 0.14); --ember: oklch(0.76 0.16 50); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--slate); color: var(--lime); font: 400 18px/1.55 "Hanken Grotesk", system-ui, sans-serif; overflow-x: clip; }
+  h1, h2 { font-family: "Bricolage Grotesque", sans-serif; font-weight: 600; letter-spacing: -0.04em; line-height: 0.96; text-wrap: balance; }
+  h1 { font-size: clamp(44px, 7vw, 116px); max-width: 11ch; }
+  h2 { font-size: clamp(38px, 4.8vw, 78px); }
+  .intro, .outro { min-height: 80svh; padding: 12vh 5vw; display: grid; align-content: center; gap: 22px; }
+  .intro p, .outro p { max-width: 44ch; color: var(--soft); }
+
+  .layers { height: 240svh; position: relative; }
+  .pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: 1fr 1.15fr; gap: 4vw; align-items: center; padding: 0 5vw; overflow: hidden; }
+  .copy > p { margin-top: 20px; color: var(--soft); max-width: 40ch; }
+  .list { list-style: none; padding: 0; margin-top: 30px; }
+  .list li { padding: 13px 0; border-top: 1px solid var(--line); opacity: calc(0.45 + var(--on, 0) * 0.55); }
+  .list b { font-weight: 600; font-size: 20px; letter-spacing: -0.01em; }
+  .list span { display: block; color: var(--soft); font-size: 16px; }
+
+  .stack { position: relative; height: min(70vh, 620px); perspective: 1400px; }
+  .plate {
+    position: absolute; left: 8%; right: 8%; top: 50%; height: 46%; padding: 20px 24px; border-radius: 16px;
+    background: linear-gradient(160deg, var(--slate-3), var(--slate-2)); outline: 1px solid var(--line); outline-offset: -1px;
+    box-shadow: 0 40px 80px -30px oklch(0 0 0 / 0.8);
+    transform: translateY(-50%) rotateX(58deg) rotateZ(-38deg) translateZ(var(--z, 0px)); opacity: var(--op, 0);
+  }
+  .plate b { font: 600 24px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; }
+  .plate.top { background: linear-gradient(160deg, oklch(0.5 0.09 55), oklch(0.38 0.07 50)); outline-color: oklch(0.76 0.16 50 / 0.7); box-shadow: 0 0 80px -10px oklch(0.76 0.16 50 / 0.45), 0 40px 80px -30px oklch(0 0 0 / 0.8); }
+  /* each plate is drawn as its material, in plain CSS */
+  .mat { position: absolute; inset: 62px 24px 22px; border-radius: 8px; }
+  .foam { background: radial-gradient(circle at 50% 50%, oklch(0.95 0.012 85 / 0.2) 28%, transparent 32%) 0 0 / 22px 22px; }
+  .pipe { background: repeating-linear-gradient(0deg, var(--ember) 0 4px, transparent 4px 26px); opacity: 0.75; }
+  .screed { background: oklch(0.95 0.012 85 / 0.13); }
+  .oak { background: repeating-linear-gradient(0deg, oklch(0.95 0.05 70 / 0.24) 0 2px, transparent 2px 34px); }
+
+  @media (max-width: 960px) {
+    .pin { grid-template-columns: 1fr; align-content: center; gap: 8px; }
+    .stack { height: 32vh; } .plate { padding: 12px 16px; } .plate b { font-size: 17px; } .mat { inset: 40px 16px 14px; }
+    .copy > p { font-size: 16px; margin-top: 12px; } .list { margin-top: 14px; } .list li { padding: 7px 0; } .list b { font-size: 17px; } .list span { display: none; }
+  }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <h1>Warm feet from October.</h1>
+    <p>Underfoot fits heated floors in old houses around Leeds. Scroll down to see one go in, a layer at a time.</p>
+  </section>
+
+  <section class="layers" id="layers">
+    <div class="pin">
+      <div class="copy">
+        <h2>Four layers, five centimetres.</h2>
+        <p>Most rooms take two days. You can walk on it the next morning and turn the heat on after a week.</p>
+        <ol class="list">
+          <li><b>Insulation</b><span>Stops you paying to heat the ground.</span></li>
+          <li><b>Pipe</b><span>One loop per room, so each has its own thermostat.</span></li>
+          <li><b>Screed</b><span>Holds the heat for hours after the boiler goes off.</span></li>
+          <li><b>Your floor</b><span>Oak, tile or stone. You choose it, we lay it.</span></li>
+        </ol>
+      </div>
+      <div class="stack" aria-hidden="true">
+        <div class="plate"><b>Insulation</b><div class="mat foam"></div></div>
+        <div class="plate"><b>Pipe</b><div class="mat pipe"></div></div>
+        <div class="plate"><b>Screed</b><div class="mat screed"></div></div>
+        <div class="plate top"><b>Your floor</b><div class="mat oak"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="outro"><h2>Which room's the coldest?</h2><p>Tell us its size and what's on the floor now, and we'll send a price. Underfoot is a made-up company.</p></section>
+
+<script>
+  // ponytail: sticky does the pinning, CSS does the 3D; this only hands each plate its share of the scroll
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const section = document.getElementById('layers'), plates = [...document.querySelectorAll('.plate')], items = [...document.querySelectorAll('.list li')];
+  const GAP = 70, DROP = 260;
+  let shown = 0;
+  function tick() {
+    const r = section.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    shown = still ? 1 : shown + (p - shown) * 0.12;                        // reduced motion shows the finished stack
+    plates.forEach((el, i) => {
+      const raw = Math.min(1, Math.max(0, (shown - 0.05 - i * 0.17) / 0.15)), t = raw * raw * (3 - 2 * raw);
+      el.style.setProperty('--op', t.toFixed(3));
+      el.style.setProperty('--z', ((i - (plates.length - 1) / 2) * GAP + (1 - t) * DROP).toFixed(1) + 'px');
+      items[i].style.setProperty('--on', t.toFixed(3));
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>

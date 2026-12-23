@@ -19,6 +19,7 @@ How to read each entry:
 | [`kinetic-type`](heroes/kinetic-type.html) | A short, strong line (3 to 8 words) that carries the brand on its own | Text-led brands, studios, agencies, manifestos, events; *bold*, *editorial*, *playful* | There's a great product photo that should lead; the line is long or generic | Low |
 | [`media-switch`](heroes/media-switch.html) | 4–6 items, each with its own strong full-bleed photo and a one-line description | Walks, travel, venues with several rooms, collections, studios with a few projects; *calm*, *editorial*, *warm*, *premium* | Paid-traffic or single-goal pages; items without good photos; more than about six items | Medium |
 | [`media-zoom-out`](heroes/media-zoom-out.html) | One excellent wide photo or video of a place or experience | Travel, hospitality, venues, events, property, outdoor brands; *calm*, *premium*, *warm* | The photo is average or stock; there's no single image that sums up the offer | Medium |
+| [`particle-story`](heroes/particle-story.html) | An idea with three stages (scattered, understood, connected) and a subject whose outline people recognise from dots alone, such as a brain, a heart or a building | AI, software, consulting, research, anything with no product to photograph; *technical*, *bold*, *premium* | There's a real product or person to show; the page is paid traffic with one job; the shape would only be decoration | High |
 | [`pinned-product`](heroes/pinned-product.html) | A product with 3 or 4 distinct features, modes or states you can show on the same object | Hardware, apps, SaaS, devices, anything with a "how it works"; *technical*, *premium* | The product has one feature; the page has one job (a landing page with a form) | Medium |
 | [`split-hero`](heroes/split-hero.html) | Six or more strong project or product photos, and a list of names to go with them | Architects, photographers, studios, portfolios, collections; *editorial*, *calm*, *premium* | Fewer than six good images; most traffic is mobile (it becomes a plain stack) | Medium |
 | [`subject-breaks-frame`](heroes/subject-breaks-frame.html) | One hero object or person, photographed well, that can be cropped huge (ideally a cut-out or on a dark or plain ground) | Physical products, food and drink, fashion, a founder or performer; *bold*, *premium*, *playful* | The product is abstract (software, a service); the only photo is busy or low resolution | Low |
@@ -42,6 +43,7 @@ How to read each entry:
 | [`count-up`](sections/count-up.html) | Three or four real, specific numbers worth showing off (with units) | Impact reports, results, case studies, B2B, charities, recruitment; *technical*, *bold* | The numbers are vague, small or made up | Low |
 | [`horizontal-scroll`](sections/horizontal-scroll.html) | A sequence of four to eight items in an order: steps, days, stages, a collection | Itineraries, processes, timelines, product lines; *playful*, *premium* | Items aren't a sequence; mostly mobile traffic (keep it short there) | Medium |
 | [`line-draw`](sections/line-draw.html) | A real route, or a real series of figures with named points along it | Routes, journeys, energy or growth over a year, delivery networks; *technical*, *calm*, *editorial* | No real path or series behind it; mostly phone traffic where labels must be read; the page already has a pinned signature moment | Medium |
+| [`stacked-plates`](sections/stacked-plates.html) | Three to five things that build on each other, each with a one or two word name, and one that matters most to put on top | How something is built, skills learned in order, a tech stack, materials; *technical*, *premium*, *bold* | The order doesn't matter (use `stacking-cards`); the detail has to be read off the plates; another pinned section sits next to it | Low |
 | [`stacking-cards`](sections/stacking-cards.html) | Three to five offers of equal weight: courses, services, plans, case studies | Services, courses, agencies, pricing tiers; *bold*, *warm* | Items differ a lot in importance; more than five | Medium |
 | [`text-fill`](sections/text-fill.html) | One strong statement of 40 to 90 words: a mission, a promise, an origin story | Makers, founders, mission-led brands, about pages; *editorial*, *calm* | There's nothing worth reading slowly; the copy is generic | Low |
 
@@ -78,7 +80,7 @@ When you know what the project has, these narrow it down fast. They're starting 
 | The project has... | Look first at |
 | --- | --- |
 | One great product photo | `subject-breaks-frame` hero, `parallax-reveal` or `stretching-letters` footer |
-| No good imagery at all | `kinetic-type` hero, `text-fill` or `count-up` sections, `staircase` or `stretching-letters` footer |
+| No good imagery at all | `kinetic-type` or `particle-story` hero, `text-fill` or `count-up` sections, `staircase` or `stretching-letters` footer |
 | One great landscape or venue photo | `media-zoom-out` hero, `background-reveal` footer |
 | Lots of project photos | `split-hero` hero, `card-expand`, `hover-letters` footer |
 | A product with several features | `pinned-product` hero, `horizontal-scroll` or `stacking-cards` sections |
@@ -87,5 +89,7 @@ When you know what the project has, these narrow it down fast. They're starting 
 | A route, journey or yearly series | `line-draw` section |
 | A strong portrait and a short name | `type-behind-subject` hero |
 | Several places or rooms, each with a great photo | `media-switch` hero |
+| An invisible product or an idea (AI, software, advice) | `particle-story` hero, `stacked-plates` section |
+| Steps that build on each other | `stacked-plates` section |
 | A process or itinerary | `horizontal-scroll` section |
 | A form or an app around it | `save-confirm`, `popover-menu`, `moving-indicator` nav, and no preloader |

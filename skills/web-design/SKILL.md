@@ -89,7 +89,7 @@ Rules for all of them:
 
 ## 5. Choosing patterns: inventory, score, test
 
-The library has 32 working patterns in five folders next to this skill: [`heroes/`](heroes/), [`navigation/`](navigation/), [`sections/`](sections/), [`interactions/`](interactions/) and [`footers/`](footers/). [`catalogue.md`](catalogue.md) says what each one needs, what it suits and when to avoid it. **Read the catalogue before choosing anything.**
+The library has 34 working patterns in five folders next to this skill: [`heroes/`](heroes/), [`navigation/`](navigation/), [`sections/`](sections/), [`interactions/`](interactions/) and [`footers/`](footers/). [`catalogue.md`](catalogue.md) says what each one needs, what it suits and when to avoid it. **Read the catalogue before choosing anything.**
 
 **Why this section exists:** left alone, Claude picks the first pattern it reads on every shelf, every time, so every site ends up with the same hero, nav and footer. The order of a list is not a recommendation. The steps below make the choice come from the project instead.
 

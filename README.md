@@ -78,21 +78,21 @@ It starts from a brief that's built to stop builds looking the same. Claude writ
 The first time Claude was let loose on the library, every site came back with the same five patterns: whichever was listed first on each shelf. So choosing is now a process, not a glance:
 
 1. **Inventory.** Before looking at any pattern, Claude writes down what the project actually has (one great product photo, thirty venue shots, real numbers, a strong statement, nothing at all), two words of personality, the page's one goal and whether the audience is on phones.
-2. **Score every pattern.** [`catalogue.md`](skills/web-design/catalogue.md) says what each of the 32 needs, suits and should avoid. A pattern whose needs aren't met is out, however good it looks. The rest are scored on fit and the table goes in the plan, rejections included.
+2. **Score every pattern.** [`catalogue.md`](skills/web-design/catalogue.md) says what each of the 34 needs, suits and should avoid. A pattern whose needs aren't met is out, however good it looks. The rest are scored on fit and the table goes in the plan, rejections included.
 3. **Remember.** Choices go into a history file so the same picks don't repeat across projects.
 4. **Test the top two.** For the hero and the signature moment, Claude builds both with the real content and opens them in [`compare.html`](skills/web-design/compare.html), a side-by-side view with synced scrolling at desktop and phone width. It judges them on five questions (clear in a second, readable throughout, says something about this brand, smooth, works with reduced motion) and brings you both with a recommendation.
 
 ### The demo library
 
-My first version of this skill described each effect in a sentence, and what came back was flat: letters that sat there, blurs that didn't blur anything. So every pattern now has a working page, one HTML file each with no libraries, that Claude copies and adapts. There are 32 of them, plus the dashboard and the report card. These are recordings of one from each shelf.
+My first version of this skill described each effect in a sentence, and what came back was flat: letters that sat there, blurs that didn't blur anything. So every pattern now has a working page, one HTML file each with no libraries, that Claude copies and adapts. There are 34 of them, plus the dashboard and the report card. These are recordings of one from each shelf.
 
 <table>
 <tr>
-<td width="50%"><img src="assets/heroes/media-zoom-out.webp" alt="A full-screen photo of Skye shrinks into a rounded card as the headline slides in"><br><b>Heroes.</b> A subject that breaks the frame, kinetic type, a pinned product, a photo that zooms out into the layout, a split hero. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/heroes/">All 5 →</a></td>
+<td width="50%"><img src="assets/heroes/media-zoom-out.webp" alt="A full-screen photo of Skye shrinks into a rounded card as the headline slides in"><br><b>Heroes.</b> A subject that breaks the frame, kinetic type, a pinned product, a photo that zooms out into the layout, a split hero, dots that turn into a brain. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/heroes/">All 8 →</a></td>
 <td width="50%"><img src="assets/navigation/fullscreen-menu.webp" alt="A menu opens as a circle growing from the button, links rise in and photos follow the cursor"><br><b>Navigation.</b> Hide on scroll, a fullscreen menu, a gliding indicator, a bar that morphs into a pill. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/navigation/">All 4 →</a></td>
 </tr>
 <tr>
-<td><img src="assets/sections/stacking-cards.webp" alt="Course cards stick and stack, earlier ones shrinking and darkening"><br><b>Section transitions.</b> Colour that blends between sections, a sideways row, stacking cards, text that fills as you read, numbers that count up. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/sections/">All 5 →</a></td>
+<td><img src="assets/sections/stacking-cards.webp" alt="Course cards stick and stack, earlier ones shrinking and darkening"><br><b>Section transitions.</b> Colour that blends between sections, a sideways row, stacking cards, text that fills as you read, numbers that count up, plates that build into a stack. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/sections/">All 8 →</a></td>
 <td><img src="assets/interactions/card-expand.webp" alt="A project card expands into its full detail view and shrinks back"><br><b>Micro-interactions.</b> A magnetic button, save with a drawn tick, a card that expands, a counting preloader, popovers and toasts. <a href="https://christiancato.github.io/claude-ui-skills/skills/web-design/interactions/">All 5 →</a></td>
 </tr>
 <tr>
